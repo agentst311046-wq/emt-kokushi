@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>国試第40〜49回 A問題｜全1,168問 学習アプリ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'] },
+          colors: {
+            base: { 950: '#0b0f12', 900: '#10161a', 850: '#151d22', 800: '#1b242a', 750: '#212c33' },
+            accent: { teal: '#67c8d5', tealHover: '#52b8c6', emerald: '#2dd4bf', orange: '#e68a4d' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; background-color: #0e1317; color: #e6edf3; }
+    body { background-color: #0e1317; -webkit-tap-highlight-color: transparent; }
+    @keyframes focusPulse {
+      0% { box-shadow: 0 0 0 0 rgba(103, 200, 213, 0.7); }
+      60% { box-shadow: 0 0 0 6px rgba(103, 200, 213, 0.15); }
+      100% { box-shadow: 0 0 0 0 rgba(103, 200, 213, 0); }
+    }
+    .card-focus-pulse { animation: focusPulse 1.3s ease-out; }
+    #pdf-crop-stage { touch-action: none; user-select: none; -webkit-user-select: none; }
+    .dropzone-active { border-color: #67c8d5 !important; background-color: rgba(103, 200, 213, 0.12) !important; }
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ===================== シンプルヘッダー ===================== -->
+  <header class="sticky top-0 z-30 bg-[#0e1317]/95 backdrop-blur-md border-b border-slate-800/80">
+    <div class="w-full max-w-3xl mx-auto px-4 py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">
+            救急救命士国試 A問題 <span class="text-accent-teal font-bold text-xs sm:text-sm ml-1">全1,168問</span>
+          </h1>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a id="btn-continue-last" href="emt_exam_guide.html" class="px-3 py-1.5 rounded-xl bg-accent-teal hover:bg-accent-tealHover text-slate-950 font-bold text-xs transition">
+            ▶ <span id="continue-last-label">続きから</span>
+          </a>
+          <button id="btn-open-merge-modal" type="button" title="14分冊を1ファイルにまとめる" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-bold text-xs transition">
+            📦 <span id="merge-short-label">合体</span>
+          </button>
+          <button id="btn-open-data-modal" type="button" title="バックアップ・一括リセット" class="px-2.5 py-1.5 rounded-xl bg-base-800 hover:bg-base-750 text-slate-300 border border-slate-700 text-xs transition">
+            ⚙
+          </button>
+        </div>
+      </div>
+
+      <!-- 3タブ切替 -->
+      <nav class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-base-900 border border-slate-800">
+        <button id="tab-portal" type="button" class="py-1.5 rounded-lg text-xs font-bold transition">📚 目次</button>
+        <button id="tab-study" type="button" class="py-1.5 rounded-lg text-xs font-bold transition">
+          📝 演習 <span id="tab-study-badge" class="opacity-75 text-[10px]"></span>
+        </button>
+        <button id="tab-review" type="button" class="py-1.5 rounded-lg text-xs font-bold transition">
+          🔥 要復習 <span id="tab-review-badge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] bg-base-800 text-rose-300 tabular-nums">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- TAB 1: 目次（コンパクト成績バー ＋ 全14分冊リスト）                        -->
+  <!-- ======================================================================= -->
+  <main id="view-portal" class="flex-1 w-full max-w-3xl mx-auto px-4 py-5 space-y-4">
+    <!-- 1枚にまとめたコンパクト成績バー -->
+    <section class="rounded-2xl bg-base-850 border border-slate-800 p-4 space-y-3">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-semibold text-slate-400">全体の進捗</p>
+          <p class="text-xl font-extrabold text-white tabular-nums">
+            <span id="kpi-answered">0</span><span class="text-xs font-medium text-slate-400 ml-1">/ 1,168問（<span id="kpi-progress-pct">0</span>%）</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-4 text-right tabular-nums">
+          <div>
+            <p class="text-[11px] text-slate-400">正答率</p>
+            <p id="kpi-accuracy" class="text-lg font-extrabold text-accent-emerald">-</p>
+          </div>
+          <div class="h-7 w-px bg-slate-800"></div>
+          <div>
+            <p class="text-[11px] text-slate-400">不正解 / ★</p>
+            <p class="text-sm font-bold">
+              <span id="kpi-incorrect" class="text-rose-300">0</span>
+              <span class="text-slate-600 mx-0.5">/</span>
+              <span id="kpi-checked" class="text-amber-300">0</span>
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="w-full h-2 rounded-full bg-base-950 overflow-hidden">
+        <div id="kpi-progress-bar" class="h-full bg-accent-teal transition-all duration-500" style="width:0%"></div>
+      </div>
+    </section>
+
+    <!-- 1行の検索＆並び替え -->
+    <section class="flex flex-col sm:flex-row gap-2">
+      <div class="relative flex-1">
+        <input id="portal-search" type="text" placeholder="問題番号（例: 741）や単元名で検索..." class="w-full pl-3.5 pr-8 py-2.5 rounded-xl bg-base-850 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-accent-teal" />
+        <button id="btn-clear-portal-search" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-700 text-slate-200 text-[11px] flex items-center justify-center">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <select id="portal-group-select" aria-label="分野絞り込み" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl bg-base-850 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-accent-teal">
+          <option value="all">全14分冊</option>
+          <option value="part12">第Ⅰ〜Ⅱ編（分冊1〜2）</option>
+          <option value="ch13">概論・処置・病態（分冊3〜6）</option>
+          <option value="ch4">救急症候学（分冊7〜8）</option>
+          <option value="ch5">疾病救急医学（分冊9〜11）</option>
+          <option value="ch67">外傷・中毒・環境（分冊12〜14）</option>
+        </select>
+        <select id="sort-select" aria-label="並び替え" class="px-3 py-2.5 rounded-xl bg-base-850 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-accent-teal">
+          <option value="order">標準順</option>
+          <option value="weak">正答率が低い順</option>
+          <option value="incorrect">不正解が多い順</option>
+          <option value="unanswered">未回答が多い順</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 問題番号ダイレクトジャンプ（入力時のみ表示） -->
+    <div id="direct-jump-banner" class="hidden rounded-xl bg-teal-950/50 border border-accent-teal/50 px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div id="direct-jump-text" class="text-xs sm:text-sm text-slate-100"></div>
+      <a id="direct-jump-link" href="#" class="shrink-0 px-3 py-1.5 rounded-lg bg-accent-teal text-slate-950 font-bold text-xs">開く →</a>
+    </div>
+
+    <!-- 全14分冊リスト（スッキリ1列カード） -->
+    <section id="volumes-list" class="space-y-2.5"></section>
+    <div id="volumes-empty" class="hidden rounded-2xl bg-base-850 border border-slate-800 py-10 text-center text-xs text-slate-400">
+      該当する分冊がありません
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- TAB 2: 統合問題演習ビュー                                                 -->
+  <!-- ======================================================================= -->
+  <main id="view-study" class="hidden flex-1 w-full max-w-3xl mx-auto px-4 py-4 space-y-4">
+    <!-- 未合体時の案内 -->
+    <div id="study-unbundled-notice" class="hidden rounded-2xl bg-base-850 border border-dashed border-slate-700 p-8 text-center space-y-3">
+      <p class="text-sm sm:text-base font-bold text-white">分冊HTMLをまだ読み込んでいません</p>
+      <p class="text-xs text-slate-400 leading-relaxed max-w-sm mx-auto">
+        分冊1〜14のHTMLファイルを読み込むと、ここで全1,168問をそのまま解けるようになり、1ファイル完全版も保存できます。
+      </p>
+      <button id="btn-notice-open-merge" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+        📦 分冊HTMLを読み込む
+      </button>
+    </div>
+
+    <!-- 演習ツールバー（合体時のみ表示） -->
+    <div id="study-workspace" class="hidden space-y-4">
+      <div class="rounded-2xl bg-base-850 border border-slate-800 p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <select id="study-vol-select" class="px-2.5 py-1.5 rounded-lg bg-base-900 border border-slate-700 text-xs font-bold text-white max-w-[200px] sm:max-w-xs truncate focus:outline-none focus:border-accent-teal"></select>
+            <span id="study-count-badge" class="text-xs text-slate-400 tabular-nums whitespace-nowrap">0問</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-study-open-reset" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-800/50 text-xs font-bold transition">↺ リセット</button>
+            <button id="btn-study-toggle-filter" type="button" class="px-2.5 py-1.5 rounded-lg bg-base-900 hover:bg-base-800 text-slate-300 border border-slate-700 text-xs transition">絞込・PDF ▾</button>
+          </div>
+        </div>
+
+        <!-- 折りたたみ：詳細絞り込み＆別冊PDF -->
+        <div id="study-filter-panel" class="hidden pt-2.5 border-t border-slate-800 space-y-2.5">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="study-search-input" type="text" placeholder="問題文・解説をキーワード検索..." class="flex-1 px-3 py-2 rounded-lg bg-base-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-accent-teal" />
+            <select id="study-sec-select" class="px-3 py-2 rounded-lg bg-base-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-accent-teal">
+              <option value="all">すべての単元</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-st="all" class="study-st-btn px-2.5 py-1 rounded-full text-[11px] border transition">すべて</button>
+            <button type="button" data-st="unanswered" class="study-st-btn px-2.5 py-1 rounded-full text-[11px] border transition">未回答</button>
+            <button type="button" data-st="incorrect" class="study-st-btn px-2.5 py-1 rounded-full text-[11px] border transition">不正解</button>
+            <button type="button" data-st="checked" class="study-st-btn px-2.5 py-1 rounded-full text-[11px] border transition">★チェック済</button>
+            <button type="button" data-st="hasFigure" class="study-st-btn px-2.5 py-1 rounded-full text-[11px] border transition">🖼️ 別冊図</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-base-900 hover:bg-base-800 text-accent-teal border border-slate-700 text-[11px] font-bold">
+                📄 別冊PDF読込
+                <input id="input-pdf-file" type="file" accept="application/pdf" class="hidden" />
+              </label>
+              <span id="pdf-loaded-status" class="text-[11px] text-slate-400">PDF未読込</span>
+            </div>
+            <button id="btn-reset-study-filters" type="button" class="text-[11px] text-accent-teal hover:underline">条件クリア</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ページ送り（上） -->
+      <div id="study-pager-top" class="hidden flex items-center justify-between text-xs text-slate-400 px-1">
+        <span id="study-pager-info-top" class="tabular-nums"></span>
+        <div class="flex gap-1.5">
+          <button type="button" data-page-nav="prev" class="px-3 py-1 rounded-lg bg-base-850 hover:bg-base-800 disabled:opacity-35 text-slate-200 border border-slate-700">◀ 前</button>
+          <button type="button" data-page-nav="next" class="px-3 py-1 rounded-lg bg-base-850 hover:bg-base-800 disabled:opacity-35 text-slate-200 border border-slate-700">次 ▶</button>
+        </div>
+      </div>
+
+      <!-- 問題カード一覧 -->
+      <div id="study-question-list" class="space-y-4"></div>
+      <div id="study-empty-state" class="hidden rounded-2xl bg-base-850 border border-slate-800 py-12 text-center space-y-2">
+        <p class="text-sm text-slate-300">該当する問題がありません</p>
+        <button id="btn-study-empty-reset" type="button" class="px-4 py-1.5 rounded-lg bg-accent-teal text-slate-950 font-bold text-xs">絞り込みを解除</button>
+      </div>
+
+      <!-- ページ送り（下） -->
+      <div id="study-pager-bottom" class="hidden flex items-center justify-between text-xs text-slate-400 px-1 pt-2">
+        <span id="study-pager-info-bottom" class="tabular-nums"></span>
+        <div class="flex gap-1.5">
+          <button type="button" data-page-nav="prev" class="px-3 py-1.5 rounded-lg bg-base-850 hover:bg-base-800 disabled:opacity-35 text-slate-200 border border-slate-700">◀ 前へ</button>
+          <button type="button" data-page-nav="next" class="px-3 py-1.5 rounded-lg bg-base-850 hover:bg-base-800 disabled:opacity-35 text-slate-200 border border-slate-700">次へ ▶</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- TAB 3: 要復習（不正解・★チェック横断リスト）                               -->
+  <!-- ======================================================================= -->
+  <main id="view-review" class="hidden flex-1 w-full max-w-3xl mx-auto px-4 py-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex gap-1.5">
+        <button type="button" data-review-mode="both" class="review-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition">すべて</button>
+        <button type="button" data-review-mode="incorrect" class="review-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition">✕ 不正解のみ</button>
+        <button type="button" data-review-mode="checked" class="review-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition">★ チェックのみ</button>
+      </div>
+      <button id="btn-review-reset-incorrect" type="button" class="px-3 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-800/50 text-xs font-bold transition">
+        ↺ 不正解をすべて解き直す
+      </button>
+    </div>
+    <div id="review-hub-body" class="space-y-3"></div>
+  </main>
+
+  <footer class="w-full max-w-3xl mx-auto px-4 py-6 text-center text-[11px] text-slate-500">
+    救急救命士国家試験 第40〜49回 A問題（改訂第11版準拠）
+  </footer>
+
+  <!-- トップへ戻る -->
+  <button id="btn-scroll-top" type="button" aria-label="上部へ戻る" class="fixed right-4 bottom-5 z-40 w-11 h-11 rounded-full bg-white text-slate-900 shadow-lg flex items-center justify-center opacity-0 pointer-events-none translate-y-2 transition-all">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>
+  </button>
+
+  <!-- トースト -->
+  <div id="toast" role="status" aria-live="polite" class="fixed left-1/2 -translate-x-1/2 bottom-6 z-50 px-4 py-2 rounded-xl bg-slate-800 text-slate-100 border border-accent-teal/50 shadow-xl text-xs font-medium opacity-0 pointer-events-none transition-all whitespace-nowrap max-w-[92vw] truncate"></div>
+
+  <!-- ===================== 分冊・範囲別 リセットモーダル ===================== -->
+  <div id="scope-reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-2xl bg-base-850 border border-slate-700 p-5 shadow-2xl space-y-4">
+      <div>
+        <h2 id="scope-reset-title" class="text-sm font-bold text-white">解答のリセット</h2>
+        <p id="scope-reset-desc" class="text-xs text-slate-400 mt-1"></p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="btn-scope-reset-answers" type="button" class="w-full py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 text-xs font-bold transition">解答のみリセット（★は残す）</button>
+        <button id="btn-scope-reset-incorrect" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-xs font-bold transition">不正解のみリセット</button>
+        <button id="btn-scope-reset-all" type="button" class="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">解答と★すべてリセット</button>
+        <button id="btn-scope-reset-cancel" type="button" class="w-full py-2 px-3 rounded-xl bg-base-750 hover:bg-base-800 text-slate-300 text-xs mt-1">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 14分冊 合体モーダル ===================== -->
+  <div id="merge-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg rounded-2xl bg-base-850 border border-slate-700 p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm sm:text-base font-bold text-white">📦 14分冊を1ファイルにまとめる</h2>
+        <button id="btn-close-merge-modal" type="button" class="px-2.5 py-1 rounded-lg bg-base-800 text-slate-300 text-xs">✕</button>
+      </div>
+      <div id="merge-dropzone" class="rounded-xl border-2 border-dashed border-slate-600 bg-base-900/70 p-4 text-center space-y-2.5 transition">
+        <p class="text-xs text-slate-300">分冊1〜14のHTMLファイルをまとめて選択（またはドロップ）</p>
+        <label class="cursor-pointer inline-block px-4 py-2 rounded-xl bg-accent-teal hover:bg-accent-tealHover text-slate-950 font-bold text-xs transition">
+          📂 ファイルを選択（複数可）
+          <input id="input-merge-files" type="file" accept=".html,.htm,text/html" multiple class="hidden" />
+        </label>
+      </div>
+      <div class="space-y-2">
+        <div class="flex justify-between text-xs">
+          <span class="text-slate-400">読込状況</span>
+          <span id="merge-progress-text" class="font-bold text-accent-teal tabular-nums">0 / 14分冊</span>
+        </div>
+        <div id="merge-vol-checklist" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5"></div>
+      </div>
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <button id="btn-download-merged-html" type="button" disabled class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 disabled:opacity-35 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+          💾 完全1ファイル版（emt_exam_all_1168.html）を保存
+        </button>
+        <div class="flex gap-2">
+          <button id="btn-go-study-after-merge" type="button" disabled class="flex-1 py-2 rounded-xl bg-base-800 disabled:opacity-35 hover:bg-base-750 text-accent-teal border border-slate-700 text-xs font-bold">このまま演習へ</button>
+          <button id="btn-clear-bundle-cache" type="button" class="px-3 py-2 rounded-xl bg-base-900 hover:text-rose-300 text-slate-400 border border-slate-800 text-xs">クリア</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 履歴管理・一括リセットモーダル ===================== -->
+  <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-2xl bg-base-850 border border-slate-700 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-white">⚙ 履歴バックアップ・一括リセット</h2>
+        <button id="btn-close-data-modal" type="button" class="px-2.5 py-1 rounded-lg bg-base-800 text-slate-300 text-xs">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-export-json" type="button" class="flex-1 py-2 px-3 rounded-xl bg-accent-teal text-slate-950 font-bold text-xs">⬇ JSON保存</button>
+        <label class="flex-1 cursor-pointer py-2 px-3 rounded-xl bg-base-800 text-slate-200 border border-slate-700 font-bold text-xs text-center">
+          ⬆ JSON復元
+          <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+      </div>
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <p class="text-[11px] font-bold text-rose-300">全1,168問の一括リセット</p>
+        <div id="reset-actions-initial" class="flex flex-col gap-1.5">
+          <button id="btn-ask-reset-answers" type="button" class="w-full py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-500/40 text-xs font-semibold">全分冊の解答のみリセット</button>
+          <button id="btn-ask-reset-incorrect" type="button" class="w-full py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/40 text-xs font-semibold">全分冊の不正解のみリセット</button>
+          <button id="btn-ask-reset-all" type="button" class="w-full py-2 px-3 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold">全分冊の解答＋★をリセット</button>
+          <button id="btn-ask-reset-media" type="button" class="w-full py-2 px-3 rounded-xl bg-base-900 hover:bg-base-800 text-slate-300 border border-slate-700 text-xs">登録済みの別冊画像を全削除</button>
+        </div>
+        <div id="reset-confirm-box" class="hidden rounded-xl bg-base-950 border border-rose-500/60 p-3 space-y-2.5">
+          <p id="reset-confirm-text" class="text-xs font-bold text-rose-200"></p>
+          <div class="flex gap-2">
+            <button id="btn-confirm-execute" type="button" class="flex-1 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold">実行する</button>
+            <button id="btn-confirm-cancel" type="button" class="flex-1 py-2 rounded-lg bg-base-800 text-slate-300 text-xs">やめる</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ライトボックス＆PDF切抜モーダル ===================== -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-4xl flex flex-col items-center gap-2">
+      <div class="w-full flex justify-between items-center">
+        <p id="lightbox-caption" class="text-xs font-bold text-slate-200 truncate"></p>
+        <button id="btn-close-lightbox" type="button" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs">✕ 閉じる</button>
+      </div>
+      <div class="rounded-xl bg-white p-2 max-h-[82vh] overflow-auto"><img id="lightbox-img" src="" alt="" class="max-w-full max-h-[78vh] object-contain" /></div>
+    </div>
+  </div>
+
+  <div id="pdf-crop-modal" class="fixed inset-0 z-50 hidden flex-col bg-base-950/95 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="shrink-0 bg-base-900 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h2 id="pdf-modal-title" class="text-sm font-bold text-white truncate">別冊PDFから切り抜き</h2>
+        <p id="pdf-modal-subtitle" class="text-[11px] text-accent-teal truncate"></p>
+      </div>
+      <button id="btn-close-pdf-modal" type="button" class="px-3 py-1 rounded-lg bg-base-800 text-slate-200 text-xs font-bold">✕ 閉じる</button>
+    </div>
+    <div class="shrink-0 bg-base-900 border-b border-slate-800 px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 text-xs">
+        <button id="btn-pdf-prev" type="button" class="px-2.5 py-1 rounded bg-base-800 text-white border border-slate-700">◀</button>
+        <input id="input-pdf-page" type="number" min="1" value="1" class="w-12 px-1 py-1 rounded bg-base-950 border border-slate-700 text-center text-white text-xs tabular-nums" />
+        <span>/ <span id="pdf-total-pages">-</span></span>
+        <button id="btn-pdf-next" type="button" class="px-2.5 py-1 rounded bg-base-800 text-white border border-slate-700">▶</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-pdf-use-fullpage" type="button" class="px-2.5 py-1 rounded-lg bg-base-800 text-teal-200 border border-teal-700/60 text-xs">全画面を登録</button>
+        <button id="btn-pdf-apply-crop" type="button" disabled class="px-3 py-1 rounded-lg bg-accent-teal disabled:opacity-40 text-slate-950 text-xs font-bold">選択範囲を登録</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-auto p-4 flex flex-col items-center">
+      <div id="pdf-crop-stage" class="relative inline-block bg-white shadow-2xl rounded overflow-hidden">
+        <canvas id="pdf-render-canvas" class="block max-w-full h-auto"></canvas>
+        <div id="pdf-crop-rect" class="hidden absolute border-2 border-accent-orange bg-orange-400/20 pointer-events-none"></div>
+      </div>
+    </div>
+  </div>
+
+  <input id="input-single-image" type="file" accept="image/*" class="hidden" />
+
+  <script>
+    const CLEAN_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    /*__EMBEDDED_QUESTIONS_START__*/
+    const EMBEDDED_QUESTIONS = [];
+    /*__EMBEDDED_QUESTIONS_END__*/
+
+    /*__EMBEDDED_IMAGES_START__*/
+    const EMBEDDED_IMAGES = {};
+    /*__EMBEDDED_IMAGES_END__*/
+
+    // =========================================================================
+    // 1. 全14分冊メタデータ＆公式正答マップ
+    // =========================================================================
+    const VOLUMES = [
+      { vol: 1, file: 'emt_exam_guide.html', group: 'part12', title: '基礎分野・人体の構造と機能（前半）', rangeText: '問1〜104', start: 1, end: 104, figures: [50,51,56,59,60,75,83,90,94,102,104], sections: [['生命倫理と医の倫理',1,5],['保健医療制度の仕組みと現状',6,23],['社会保障と社会福祉',24,44],['人体を構成する要素',45,52],['人体の構造',53,61],['神経系',62,78],['感覚系',79,83],['呼吸系',84,95],['循環系',96,104]] },
+      { vol: 2, file: 'emt_exam_vol2_q105_202.html', group: 'part12', title: '人体後半・疾病の成り立ち・薬物と検査', rangeText: '問105〜202', start: 105, end: 202, figures: [113,114,124,137], sections: [['消化系',105,114],['泌尿系',115,118],['内分泌系',119,124],['血液・免疫系',125,132],['筋・骨格系',133,139],['皮膚系',140,140],['生命の維持',141,149],['疾患',150,160],['細胞傷害',161,162],['炎症',163,167],['感染',168,173],['循環障害',174,179],['腫瘍',180,180],['損傷と治癒',181,182],['死',183,192],['医薬品の基礎',193,194],['重要な医薬品',195,196],['検査',197,202]] },
+      { vol: 3, file: 'emt_exam_vol3_q203_267.html', group: 'ch13', title: '病院前医療概論（体制・法令・感染・安全）', rangeText: '問203〜267', start: 203, end: 267, figures: [256], sections: [['救急医療体制',203,214],['災害医療体制',215,222],['消防機関における救急活動の流れ',223,226],['救急活動時のコミュニケーション',227,233],['救急救命士に関連する法令',234,242],['救急救命士の生涯教育',243,245],['安全管理と事故対応',246,252],['感染対策',253,262],['ストレスに対するマネジメント',263,267]] },
+      { vol: 4, file: 'emt_exam_vol4_q268_355.html', group: 'ch13', title: '観察・緊急度重症度・資器材による観察', rangeText: '問268〜355', start: 268, end: 355, figures: [278,280,282,287,293,312,314,318,321,324,325,326,329,341,349,352], sections: [['観察総論',268,270],['全身状態の観察',271,289],['局所の観察',290,302],['神経所見の観察',303,303],['緊急度・重症度',304,309],['資器材による観察',310,355]] },
+      { vol: 5, file: 'emt_exam_vol5_q356_425.html', group: 'ch13', title: '救急救命士の処置・救急蘇生法・在宅・搬送', rangeText: '問356〜425', start: 356, end: 425, figures: [379,384,385,390,392,394,396,398,416,422,423,424], sections: [['救急救命士が行う処置',356,401],['救急蘇生法',402,413],['在宅療法継続中の傷病者の処置',414,418],['救急搬送',419,425]] },
+      { vol: 6, file: 'emt_exam_vol6_q426_509.html', group: 'ch13', title: '救急病態生理学（呼吸・心不全・ショック・脳・心停止）', rangeText: '問426〜509', start: 426, end: 509, figures: [482,492,507,509], sections: [['呼吸不全',426,440],['心不全',441,453],['ショック',454,473],['重症脳障害',474,483],['心停止',484,509]] },
+      { vol: 7, file: 'emt_exam_vol7_q510_588.html', group: 'ch4', title: '救急症候学 前半（意識障害〜喀血）', rangeText: '問510〜588', start: 510, end: 588, figures: [567,568,570,584], sections: [['意識障害',510,529],['頭痛',530,545],['けいれん',546,561],['運動麻痺',562,570],['めまい',571,578],['呼吸困難',579,584],['喀血',585,588]] },
+      { vol: 8, file: 'emt_exam_vol8_q589_662.html', group: 'ch4', title: '救急症候学 後半（失神・胸痛・腹痛・体温上昇）', rangeText: '問589〜662', start: 589, end: 662, figures: [593,620], sections: [['一過性意識消失と失神',589,602],['胸痛',603,618],['動悸',619,628],['腹痛',629,637],['吐血・下血',638,646],['腰痛・背部痛',647,652],['体温上昇',653,662]] },
+      { vol: 9, file: 'emt_exam_vol9_q663_753.html', group: 'ch5', title: '疾病救急医学①（神経・呼吸・循環系疾患）', rangeText: '問663〜753', start: 663, end: 753, figures: [687,689,690,717,722,723,724,739,740,741,747], sections: [['神経系疾患',663,696],['呼吸系疾患',697,714],['循環系疾患',715,753]] },
+      { vol: 10, file: 'emt_exam_vol10_q754_838.html', group: 'ch5', title: '疾病救急医学②（消化・泌尿・代謝・血液・筋骨格・皮膚・眼耳鼻）', rangeText: '問754〜838', start: 754, end: 838, figures: [769,829,835,836], sections: [['消化系疾患',754,773],['泌尿生殖系疾患',774,788],['代謝・内分泌・栄養系疾患',789,807],['血液・免疫系疾患',808,817],['筋・骨格系疾患',818,829],['皮膚系疾患',830,832],['眼・耳・鼻の疾患',833,838]] },
+      { vol: 11, file: 'emt_exam_vol11_q839_931.html', group: 'ch5', title: '疾病救急医学③（感染症・小児・高齢者・産科・精神）', rangeText: '問839〜931', start: 839, end: 931, figures: [847,878,879,911,915,918], sections: [['感染症',839,857],['小児に特有な疾患',858,885],['高齢者に特有な疾患',886,900],['妊娠・分娩と救急疾患',901,918],['精神障害',919,931]] },
+      { vol: 12, file: 'emt_exam_vol12_q932_1022.html', group: 'ch67', title: '外傷救急医学 前半（総論・頭部・顔面・脊髄・胸腹部）', rangeText: '問932〜1022', start: 932, end: 1022, figures: [937,956,989,991,993,996], sections: [['疫学と外傷システム',932,946],['受傷機転',947,958],['外傷の病態生理',959,972],['外傷の現場活動',973,981],['頭部外傷',982,992],['顔面・頸部外傷',993,998],['脊椎・脊髄外傷',999,1005],['胸部外傷',1006,1016],['腹部外傷',1017,1022]] },
+      { vol: 13, file: 'emt_exam_vol13_q1023_1100.html', group: 'ch67', title: '外傷救急医学 後半（骨盤・四肢・特殊・熱傷・化学・刺咬）', rangeText: '問1023〜1100', start: 1023, end: 1100, figures: [1030,1044,1065,1076,1077,1080,1087], sections: [['骨盤外傷',1023,1035],['四肢外傷',1036,1046],['小児・高齢者・妊婦の外傷',1047,1065],['熱傷',1066,1080],['化学損傷',1081,1087],['電撃症・雷撃症',1088,1089],['縊頸・絞頸',1090,1093],['刺咬症(傷)',1094,1100]] },
+      { vol: 14, file: 'emt_exam_vol14_q1101_1169.html', group: 'ch67', title: '急性中毒学・環境障害（中毒・異物・溺水・熱中症・放射線）', rangeText: '問1101〜1169', start: 1101, end: 1169, skip: [1117], figures: [1143,1152], sections: [['中毒総論',1101,1110],['中毒各論',1111,1118],['異物',1119,1127],['溺水',1128,1132],['熱中症',1133,1141],['偶発性低体温症',1142,1144],['放射線障害',1145,1160],['その他の環境障害',1161,1169]] },
+    ];
+
+    const RAW_ANSWERS_CSV = [
+      '1,1,2,2,3,24,5,4,23,3,2,4,4,4,2,3,2,5,2,5,2,5,1,4,3,1,4,4,2,1,2,2,3,5,4,2,4,4,1,3,2,1,5,4,34,2,3,34,5,3,2,4,45,2,1,2,3,4,3,1,2,2,1,15,2,2,5,1,2,1,3,1,5,2,4,5,5,4,4,5,4,4,1,4,5,3,2,1,5,3,2,1,4,3,1,3,4,2,4,5,1,4,2,3',
+      '5,13,3,3,4,3,4,5,4,1,5,3,1,3,4,2,3,3,5,3,4,5,1,24,5,24,4,5,5,3,25,2,2,4,1,5,3,5,15,3,5,3,3,4,4,24,1,1,2,5,24,3,5,1,3,5,5,2,4,3,3,3,3,2,5,3,1,2,1,5,3,2,1,2,1,3,4,1,5,1,2,25,5,2,4,1,5,2,5,2,2,5,4,4,2,1,2,25',
+      '1,4,3,4,3,3,3,2,2,4,3,34,13,5,2,2,2,4,4,1,1,15,4,5,5,5,4,3,1,3,35,34,5,25,5,3,5,4,5,35,2,4,1,45,1,4,1,4,2,14,5,3,23,1,24,4,5,1,1,1,12,5,1,1,1',
+      '4,2,2,2,4,4,4,5,1,2,2,2,2,1,4,2,24,2,3,3,4,1,4,5,5,34,2,3,4,3,5,5,5,2,5,2,2,3,5,5,4,1,2,34,5,5,1,1,15,35,3,4,5,4,1,35,3,5,5,2,2,4,4,4,1,5,4,5,5,3,5,1,5,2,5,25,1,5,2,3,3,3,5,5,4,1,2,4',
+      '2,4,3,3,5,5,1,2,4,3,3,4,4,2,4,5,1,2,5,3,3,3,2,5,2,4,1,5,4,3,2,4,2,2,3,2,1,4,1,5,1,2,1,5,1,2,3,3,4,24,4,4,3,3,4,5,4,5,23,45,4,4,2,3,25,5,1,1,4,5',
+      '4,2,2,5,1,5,2,3,1,2,2,2,3,5,1,2,3,1,5,5,1,2,5,4,4,5,5,4,5,1,2,3,1,3,1,24,1,3,3,1,1,3,2,3,1,3,2,3,5,2,4,2,5,1,3,2,2,1,2,12,5,4,34,5,2,2,3,5,5,3,4,1,1,3,15,2,5,4,4,3,5,4,5,4',
+      '5,5,2,4,3,34,3,2,4,3,1,2,2,4,2,5,2,1,5,2,4,2,4,5,4,5,3,5,2,2,4,2,4,3,4,5,2,3,4,14,5,5,3,3,2,5,3,5,12,4,3,1,5,5,4,4,5,1,1,5,4,3,5,2,1,5,3,4,3,5,4,5,4,5,3,4,3,3,5',
+      '2,5,4,3,3,1,1,2,5,3,5,4,3,4,5,4,4,5,1,3,2,4,3,3,4,4,3,2,5,2,5,5,5,5,2,2,4,5,5,5,25,5,5,4,2,5,2,4,2,1,5,2,5,1,1,3,1,4,25,5,3,3,3,4,1,2,4,4,3,5,4,2,1,4',
+      '2,1,3,3,5,5,5,2,2,3,2,3,5,3,2,4,2,1,3,5,5,3,2,4,1,1,5,5,5,5,4,5,4,5,2,5,13,3,24,1,4,2,5,3,2,1,4,4,4,2,5,3,5,4,4,5,3,4,45,4,5,3,23,14,25,4,3,4,5,1,5,5,1,2,3,3,5,3,2,3,4,4,3,5,2,1,4,2,4,2,2',
+      '3,4,3,1,5,1,2,2,4,1,4,4,5,2,2,3,1,1,2,2,3,4,24,2,25,5,2,4,2,1,4,3,2,1,3,4,45,3,23,3,13,5,1,4,5,3,5,5,3,2,4,2,1,3,45,45,5,5,4,5,3,5,3,24,25,25,23,5,5,4,5,5,25,3,3,1,2,5,5,24,4,2,2,3,4',
+      '1,4,3,2,5,5,25,5,5,2,5,4,2,2,4,1,5,2,2,2,3,5,3,5,1,34,1,25,34,4,4,5,2,2,3,1,5,3,5,3,2,5,1,1,1,4,1,4,35,5,1,1,3,3,35,1,2,2,2,4,4,5,4,4,3,5,2,2,2,2,2,3,3,5,5,3,2,5,3,5,5,3,2,2,5,1,2,4,3,3,4,2,2',
+      '4,5,24,4,1,3,5,3,4,3,5,2,3,5,5,24,4,2,3,4,15,3,1,4,3,3,34,35,2,2,14,3,5,4,23,3,3,5,2,4,4,5,23,3,5,1,3,12,5,3,5,2,5,3,1,5,4,1,5,1,5,3,2,1,2,4,4,3,15,5,5,5,2,5,5,25,35,4,4,2,1,2,1,3,3,1,4,3,4,4,2',
+      '14,4,24,5,5,4,4,4,5,5,2,5,1,5,5,35,24,45,3,3,4,3,2,2,5,4,35,12,3,15,5,5,3,4,4,4,5,2,2,3,4,2,4,23,12,5,4,3,4,2,2,4,5,3,4,2,4,2,4,5,5,1,3,4,1,2,4,45,5,5,15,5,3,2,1,5,2,5',
+      '3,2,1,2,1,5,5,5,2,5,3,3,1,2,1,2,-,1,1,35,1,5,5,5,2,5,5,3,14,2,4,4,5,23,2,4,34,4,2,1,1,1,2,3,5,3,23,2,1,5,2,4,34,4,2,3,5,3,4,1,4,2,5,3,1,3,5,4,4',
+    ].join(',');
+
+    const ANSWER_MAP = {}, ALL_Q_NUMS = [];
+    RAW_ANSWERS_CSV.split(',').forEach((tok, idx) => {
+      const n = idx + 1; if (tok === '-') return;
+      ANSWER_MAP[`A-${n}`] = tok.split('').map(Number); ALL_Q_NUMS.push(n);
+    });
+    VOLUMES.forEach((v) => {
+      const skip = new Set(v.skip || []);
+      v.qNums = [];
+      for (let n = v.start; n <= v.end; n++) if (!skip.has(n)) v.qNums.push(n);
+      v.sectionObjs = v.sections.map(([name, s, e]) => {
+        const nums = [];
+        for (let n = s; n <= e; n++) if (!skip.has(n)) nums.push(n);
+        return { name, nums };
+      });
+    });
+
+    // =========================================================================
+    // 2. ストレージ・DB（他分冊と完全共通）
+    // =========================================================================
+    const STORAGE_KEY = 'emt_exam_a_state_v1';
+    const MEDIA_DB = 'emt_exam_media_db', MEDIA_STORE = 'figures';
+    const BUNDLE_DB = 'emt_exam_bundle_db', BUNDLE_STORE = 'questions_bundle';
+
+    let state = { answers: {}, checked: {}, lastId: null };
+    let mediaMap = {}, bundledMap = new Map();
+    let ui = { tab: 'portal', group: 'all', sort: 'order', keyword: '', reviewMode: 'both', expandedVols: new Set(), pendingReset: null, scopeTarget: null };
+    let studyFilter = { vol: 'all', section: 'all', status: 'all', keyword: '', page: 1, perPage: 20 };
+    let pdfDoc = null, pdfCurrentPage = 1, pdfTargetId = null, cropSelection = null, singleImgTargetId = null;
+
+    function loadState() {
+      state = { answers: {}, checked: {}, lastId: null };
+      try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); state.answers = p.answers || {}; state.checked = p.checked || {}; state.lastId = p.lastId || null; } catch (e) {}
+    }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function openDB(name, store) {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open(name, 1);
+        r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(store)) r.result.createObjectStore(store); };
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+    }
+    async function loadAllMedia() {
+      mediaMap = Object.assign({}, EMBEDDED_IMAGES);
+      try {
+        const db = await openDB(MEDIA_DB, MEDIA_STORE);
+        await new Promise((res) => { const r = db.transaction(MEDIA_STORE, 'readonly').objectStore(MEDIA_STORE).openCursor(); r.onsuccess = () => { const c = r.result; if (c) { mediaMap[c.key] = c.value; c.continue(); } else res(); }; r.onerror = () => res(); });
+      } catch (e) {}
+    }
+    async function saveMediaItem(id, dataUrl) {
+      mediaMap[id] = dataUrl;
+      try { const db = await openDB(MEDIA_DB, MEDIA_STORE); await new Promise((res) => { const tx = db.transaction(MEDIA_STORE, 'readwrite'); tx.objectStore(MEDIA_STORE).put(dataUrl, id); tx.oncomplete = () => res(); tx.onerror = () => res(); }); } catch (e) {}
+    }
+    async function deleteMediaItem(id) {
+      delete mediaMap[id];
+      try { const db = await openDB(MEDIA_DB, MEDIA_STORE); await new Promise((res) => { const tx = db.transaction(MEDIA_STORE, 'readwrite'); tx.objectStore(MEDIA_STORE).delete(id); tx.oncomplete = () => res(); tx.onerror = () => res(); }); } catch (e) {}
+    }
+    async function clearAllMediaDB() {
+      try { const db = await openDB(MEDIA_DB, MEDIA_STORE); await new Promise((res) => { const tx = db.transaction(MEDIA_STORE, 'readwrite'); tx.objectStore(MEDIA_STORE).clear(); tx.oncomplete = () => res(); tx.onerror = () => res(); }); } catch (e) {}
+      mediaMap = Object.assign({}, EMBEDDED_IMAGES);
+    }
+
+    function tupleToQ(t) {
+      const [num, vol, section, question, choices, answer, rationale, expTexts, textRef, fig] = t;
+      const id = `A-${num}`;
+      return {
+        rawTuple: t, id, number: num, vol, section, question, choices, answer, rationale,
+        choiceExplanations: expTexts.map((txt, i) => ({ num: i + 1, isCorrect: answer.includes(i + 1), text: txt })),
+        textRef: textRef.startsWith('救急救命士標準テキスト') ? textRef : `救急救命士標準テキスト 改訂第11版：${textRef}`,
+        hasFigure: !!fig,
+        figureMeta: fig ? { label: `別冊図（問${num}）`, sourceHint: fig[2], pdfPage: fig[0], bessatsuPage: fig[1] } : null,
+      };
+    }
+    async function loadBundledQuestions() {
+      bundledMap.clear();
+      if (Array.isArray(EMBEDDED_QUESTIONS)) EMBEDDED_QUESTIONS.forEach((t) => bundledMap.set(t[0], tupleToQ(t)));
+      try {
+        const db = await openDB(BUNDLE_DB, BUNDLE_STORE);
+        const cached = await new Promise((res) => { const r = db.transaction(BUNDLE_STORE, 'readonly').objectStore(BUNDLE_STORE).get('all_tuples'); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
+        if (Array.isArray(cached)) cached.forEach((t) => { if (!bundledMap.has(t[0])) bundledMap.set(t[0], tupleToQ(t)); });
+      } catch (e) {}
+    }
+    async function saveBundledCache() {
+      const tuples = getSortedBundled().map((q) => q.rawTuple);
+      try { const db = await openDB(BUNDLE_DB, BUNDLE_STORE); await new Promise((res) => { const tx = db.transaction(BUNDLE_STORE, 'readwrite'); tx.objectStore(BUNDLE_STORE).put(tuples, 'all_tuples'); tx.oncomplete = () => res(); tx.onerror = () => res(); }); } catch (e) {}
+    }
+    async function clearBundledCache() {
+      try { const db = await openDB(BUNDLE_DB, BUNDLE_STORE); await new Promise((res) => { const tx = db.transaction(BUNDLE_STORE, 'readwrite'); tx.objectStore(BUNDLE_STORE).clear(); tx.oncomplete = () => res(); tx.onerror = () => res(); }); } catch (e) {}
+      bundledMap.clear();
+      if (Array.isArray(EMBEDDED_QUESTIONS)) EMBEDDED_QUESTIONS.forEach((t) => bundledMap.set(t[0], tupleToQ(t)));
+    }
+    const getSortedBundled = () => Array.from(bundledMap.values()).sort((a, b) => a.number - b.number);
+    const findVolByQ = (n) => VOLUMES.find((v) => v.qNums.includes(n)) || null;
+    const findSecByQ = (v, n) => v?.sectionObjs.find((s) => s.nums.includes(n))?.name || '';
+    const isVolBundled = (v) => v.qNums.every((n) => bundledMap.has(n));
+
+    // =========================================================================
+    // 3. 集計＆リセット＆トースト
+    // =========================================================================
+    function isAnsweredNum(n) { const id = `A-${n}`, a = ANSWER_MAP[id], s = state.answers[id]; return !!a && Array.isArray(s) && s.length === a.length; }
+    function isCorrectNum(n) {
+      if (!isAnsweredNum(n)) return false;
+      const id = `A-${n}`, a = [...state.answers[id]].sort((x, y) => x - y), b = [...ANSWER_MAP[id]].sort((x, y) => x - y);
+      return a.length === b.length && a.every((v, i) => v === b[i]);
+    }
+    function calcStats(nums) {
+      let answered = 0, correct = 0, incorrect = 0, checked = 0;
+      for (const n of nums) {
+        if (state.checked[`A-${n}`]) checked++;
+        if (isAnsweredNum(n)) { answered++; if (isCorrectNum(n)) correct++; else incorrect++; }
+      }
+      const total = nums.length;
+      return { total, answered, unanswered: total - answered, correct, incorrect, checked, pct: total ? Math.round((answered / total) * 100) : 0, acc: answered ? Math.round((correct / answered) * 100) : null };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('opacity-0', 'pointer-events-none'); el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.add('opacity-0', 'pointer-events-none'); el.classList.remove('opacity-100'); }, 2300);
+    }
+
+    function openScopeReset(label, nums) {
+      const st = calcStats(nums);
+      ui.scopeTarget = { label, nums };
+      document.getElementById('scope-reset-title').textContent = `↺ リセット｜${label}`;
+      document.getElementById('scope-reset-desc').textContent = `解答済 ${st.answered}問（不正解 ${st.incorrect}問）・★ ${st.checked}問`;
+      [['btn-scope-reset-answers', st.answered === 0], ['btn-scope-reset-incorrect', st.incorrect === 0], ['btn-scope-reset-all', st.answered === 0 && st.checked === 0]].forEach(([id, dis]) => {
+        const b = document.getElementById(id); b.disabled = dis; b.classList.toggle('opacity-35', dis); b.classList.toggle('cursor-not-allowed', dis);
+      });
+      const m = document.getElementById('scope-reset-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeScopeReset() { const m = document.getElementById('scope-reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); ui.scopeTarget = null; }
+    function execScopeReset(mode) {
+      if (!ui.scopeTarget) return;
+      const { label, nums } = ui.scopeTarget;
+      let cnt = 0;
+      nums.forEach((n) => {
+        const id = `A-${n}`;
+        if (mode === 'answers' && state.answers[id]) { delete state.answers[id]; cnt++; }
+        else if (mode === 'incorrect' && isAnsweredNum(n) && !isCorrectNum(n)) { delete state.answers[id]; cnt++; }
+        else if (mode === 'all') { let h = false; if (state.answers[id]) { delete state.answers[id]; h = true; } if (state.checked[id]) { delete state.checked[id]; h = true; } if (h) cnt++; }
+      });
+      saveState(); closeScopeReset(); renderCurrentTab();
+      showToast(`${label}：${cnt}問をリセットしました`);
+    }
+
+    // =========================================================================
+    // 4. 分冊HTMLパーサー＆完全1ファイル版書き出し
+    // =========================================================================
+    function parseUploadedHtml(htmlText) {
+      const m = htmlText.match(/\/\*__EMBEDDED_QUESTIONS_START__\*\/([\s\S]*?)\/\*__EMBEDDED_QUESTIONS_END__\*\//);
+      if (m) {
+        try {
+          const qs = new Function(m[1] + '; return typeof EMBEDDED_QUESTIONS !== "undefined" ? EMBEDDED_QUESTIONS : [];')();
+          if (Array.isArray(qs) && qs.length > 0) {
+            let imgs = {};
+            const im = htmlText.match(/\/\*__EMBEDDED_IMAGES_START__\*\/([\s\S]*?)\/\*__EMBEDDED_IMAGES_END__\*\//);
+            if (im) { try { imgs = new Function(im[1] + '; return EMBEDDED_IMAGES || {};')(); } catch (e) {} }
+            return { tuples: qs, images: imgs };
+          }
+        } catch (e) {}
+      }
+      const s = htmlText.indexOf('/*__EMBEDDED_IMAGES_START__*/'), e = htmlText.indexOf('const QUESTIONS = RAW_QUESTIONS.map');
+      if (s === -1 || e === -1 || e <= s) return null;
+      try {
+        const data = new Function(htmlText.slice(s, e) + '\nreturn { images: typeof EMBEDDED_IMAGES!=="undefined"?EMBEDDED_IMAGES:{}, sections: typeof SECTIONS!=="undefined"?SECTIONS:[], raw: typeof RAW_QUESTIONS!=="undefined"?RAW_QUESTIONS:[] };')();
+        if (!Array.isArray(data.raw) || data.raw.length === 0) return null;
+        const tuples = data.raw.map((r) => {
+          let num, secIdx, question, choices, answer, rationale, expTexts, textRef, fig;
+          if (r.length === 10) [num, , secIdx, question, choices, answer, rationale, expTexts, textRef, fig] = r;
+          else [num, secIdx, question, choices, answer, rationale, expTexts, textRef, fig] = r;
+          const v = findVolByQ(num);
+          return [num, v ? v.vol : 0, data.sections[secIdx] || findSecByQ(v, num), question, choices, answer, rationale, expTexts, textRef, fig || null];
+        });
+        return { tuples, images: data.images || {} };
+      } catch (err) { return null; }
+    }
+
+    function exportAllInOneHtml() {
+      const tuples = getSortedBundled().map((q) => q.rawTuple);
+      if (tuples.length === 0) return;
+      const safe = (o) => JSON.stringify(o).replace(/<\/script>/gi, '<\\/script>');
+      let out = CLEAN_HTML_SNAPSHOT
+        .replace(/\/\*__EMBEDDED_QUESTIONS_START__\*\/[\s\S]*?\/\*__EMBEDDED_QUESTIONS_END__\*\//, () => `/*__EMBEDDED_QUESTIONS_START__*/\n    const EMBEDDED_QUESTIONS = ${safe(tuples)};\n    /*__EMBEDDED_QUESTIONS_END__*/`)
+        .replace(/\/\*__EMBEDDED_IMAGES_START__\*\/[\s\S]*?\/\*__EMBEDDED_IMAGES_END__\*\//, () => `/*__EMBEDDED_IMAGES_START__*/\n    const EMBEDDED_IMAGES = ${safe(mediaMap)};\n    /*__EMBEDDED_IMAGES_END__*/`);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([out], { type: 'text/html;charset=utf-8' }));
+      a.download = tuples.length === 1168 ? 'emt_exam_all_1168.html' : `emt_exam_merged_${tuples.length}q.html`;
+      a.click(); URL.revokeObjectURL(a.href);
+      showToast(`1ファイル版（${tuples.length}問）を保存しました`);
+    }
+
+    // =========================================================================
+    // 5. タブ切替・共通ヘッダー描画
+    // =========================================================================
+    function switchTab(name) {
+      ui.tab = name;
+      ['portal', 'study', 'review'].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== name);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === name
+          ? 'py-1.5 rounded-lg text-xs font-bold bg-accent-teal text-slate-950 transition'
+          : 'py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      });
+      renderCurrentTab();
+    }
+
+    function renderHeaderBadges() {
+      const st = calcStats(ALL_Q_NUMS);
+      const revCnt = ALL_Q_NUMS.filter((n) => (isAnsweredNum(n) && !isCorrectNum(n)) || state.checked[`A-${n}`]).length;
+      document.getElementById('tab-review-badge').textContent = revCnt;
+      document.getElementById('tab-study-badge').textContent = bundledMap.size > 0 ? `(${bundledMap.size})` : '';
+
+      const doneVols = VOLUMES.filter(isVolBundled).length;
+      document.getElementById('merge-short-label').textContent = doneVols === 14 ? '保存' : doneVols > 0 ? `${doneVols}/14` : '合体';
+
+      let targetNum = (state.lastId && /^A-(\d+)$/.test(state.lastId) && ANSWER_MAP[state.lastId]) ? Number(state.lastId.slice(2)) : null;
+      if (!targetNum) targetNum = ALL_Q_NUMS.find((n) => !isAnsweredNum(n)) || 1;
+      const tv = findVolByQ(targetNum) || VOLUMES[0];
+      const cBtn = document.getElementById('btn-continue-last');
+      cBtn.href = `${tv.file}#card-A-${targetNum}`;
+      cBtn.dataset.jumpNum = targetNum; cBtn.dataset.jumpVol = tv.vol;
+      document.getElementById('continue-last-label').textContent = st.answered > 0 ? `問${targetNum}` : '開始';
+    }
+
+    function renderCurrentTab() {
+      renderHeaderBadges();
+      if (ui.tab === 'portal') renderPortal();
+      else if (ui.tab === 'study') renderStudy();
+      else renderReview();
+    }
+
+    function openQInStudy(qNum, volNum) {
+      if (!bundledMap.has(qNum)) return false;
+      studyFilter = { ...studyFilter, vol: volNum ? String(volNum) : 'all', section: 'all', status: 'all', keyword: '' };
+      document.getElementById('study-search-input').value = '';
+      populateStudySelects();
+      const idx = getFilteredStudy().findIndex((q) => q.number === qNum);
+      studyFilter.page = idx >= 0 ? Math.floor(idx / studyFilter.perPage) + 1 : 1;
+      switchTab('study');
+      requestAnimationFrame(() => {
+        const c = document.getElementById(`card-A-${qNum}`);
+        if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('card-focus-pulse'); setTimeout(() => c.classList.remove('card-focus-pulse'), 1400); }
+      });
+      return true;
+    }
+
+    function openVolInStudy(volNum, secName = 'all') {
+      const v = VOLUMES.find((x) => x.vol === volNum);
+      if (!v || !isVolBundled(v)) return false;
+      studyFilter = { ...studyFilter, vol: String(volNum), section: secName, status: 'all', keyword: '', page: 1 };
+      document.getElementById('study-search-input').value = '';
+      switchTab('study');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return true;
+    }
+
+    // =========================================================================
+    // 6. TAB 1: 目次描画（超シンプル）
+    // =========================================================================
+    function renderPortal() {
+      const st = calcStats(ALL_Q_NUMS);
+      document.getElementById('kpi-answered').textContent = st.answered.toLocaleString();
+      document.getElementById('kpi-progress-pct').textContent = st.pct;
+      document.getElementById('kpi-progress-bar').style.width = `${st.pct}%`;
+      const accEl = document.getElementById('kpi-accuracy');
+      accEl.textContent = st.acc === null ? '-' : `${st.acc}%`;
+      accEl.className = `text-lg font-extrabold tabular-nums ${st.acc === null ? 'text-slate-500' : st.acc >= 80 ? 'text-accent-emerald' : st.acc >= 60 ? 'text-amber-300' : 'text-rose-300'}`;
+      document.getElementById('kpi-incorrect').textContent = st.incorrect;
+      document.getElementById('kpi-checked').textContent = st.checked;
+
+      // 問題番号ジャンプ
+      const banner = document.getElementById('direct-jump-banner');
+      const m = ui.keyword.trim().match(/^(?:問|a-|A-)?(\d{1,4})$/);
+      const searchNum = m ? Number(m[1]) : null;
+      if (searchNum !== null && (searchNum === 1117 || findVolByQ(searchNum))) {
+        banner.classList.remove('hidden');
+        const link = document.getElementById('direct-jump-link');
+        if (searchNum === 1117) {
+          document.getElementById('direct-jump-text').innerHTML = `<strong class="text-amber-300">問1117</strong> は欠番です`;
+          link.href = 'emt_exam_vol14_q1101_1169.html#card-A-1118'; link.dataset.jumpNum = 1118; link.dataset.jumpVol = 14; link.textContent = '問1118へ →';
+        } else {
+          const v = findVolByQ(searchNum);
+          document.getElementById('direct-jump-text').innerHTML = `<strong class="text-accent-teal mr-1.5">問${searchNum}</strong> 分冊${v.vol}（${findSecByQ(v, searchNum)}）`;
+          link.href = `${v.file}#card-A-${searchNum}`; link.dataset.jumpNum = searchNum; link.dataset.jumpVol = v.vol; link.textContent = '開く →';
+        }
+      } else { banner.classList.add('hidden'); }
+
+      // 分冊リスト
+      const kw = ui.keyword.trim().toLowerCase();
+      let items = VOLUMES.map((v) => ({ v, st: calcStats(v.qNums), bundled: isVolBundled(v) })).filter(({ v }) => {
+        if (ui.group !== 'all' && v.group !== ui.group) return false;
+        if (kw) {
+          if (searchNum !== null && v.qNums.includes(searchNum)) return true;
+          return [`分冊${v.vol}`, v.title, v.rangeText, ...v.sections.map((s) => s[0])].join(' ').toLowerCase().includes(kw);
+        }
+        return true;
+      });
+
+      if (ui.sort === 'weak') items.sort((a, b) => (a.st.acc ?? 999) - (b.st.acc ?? 999) || a.v.vol - b.v.vol);
+      else if (ui.sort === 'incorrect') items.sort((a, b) => b.st.incorrect - a.st.incorrect || a.v.vol - b.v.vol);
+      else if (ui.sort === 'unanswered') items.sort((a, b) => b.st.unanswered - a.st.unanswered || a.v.vol - b.v.vol);
+
+      const listEl = document.getElementById('volumes-list');
+      const emptyEl = document.getElementById('volumes-empty');
+      if (items.length === 0) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = items.map(({ v, st, bundled }) => {
+        const exp = ui.expandedVols.has(v.vol);
+        const firstUn = v.qNums.find((n) => !isAnsweredNum(n));
+        const targetQ = (firstUn && st.answered > 0) ? firstUn : v.qNums[0];
+        const hasHist = st.answered > 0 || st.checked > 0;
+        const accCls = st.acc === null ? 'text-slate-500' : st.acc >= 80 ? 'text-accent-emerald' : st.acc >= 60 ? 'text-amber-300' : 'text-rose-300';
+
+        const secHTML = v.sectionObjs.map((s) => {
+          const ss = calcStats(s.nums);
+          return `<div class="flex items-center gap-1.5">
+            <a href="${v.file}#card-A-${s.nums[0]}" data-open-vol="${v.vol}" data-open-sec="${s.name}" class="vol-sec-link flex-1 flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-base-950/70 hover:bg-base-800 text-xs transition min-w-0">
+              <span class="text-slate-200 truncate">${s.name}</span>
+              <span class="shrink-0 text-[11px] tabular-nums text-slate-400">${ss.answered}/${ss.total} <strong class="ml-1 ${ss.acc === null ? 'text-slate-500' : ss.acc >= 80 ? 'text-accent-emerald' : 'text-amber-300'}">${ss.acc === null ? '-' : ss.acc + '%'}</strong></span>
+            </a>
+            ${(ss.answered > 0 || ss.checked > 0) ? `<button type="button" data-reset-sec-vol="${v.vol}" data-reset-sec-name="${s.name}" class="sec-reset-btn px-2 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 text-[10px] font-bold">↺</button>` : ''}
+          </div>`;
+        }).join('');
+
+        return `
+          <article class="rounded-2xl bg-base-850 border border-slate-800 hover:border-slate-700 p-3.5 sm:p-4 space-y-2.5 transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-accent-teal tabular-nums">分冊${v.vol}</span>
+                  <span class="text-[11px] text-slate-400 tabular-nums">${v.rangeText}（${st.total}問）</span>
+                  ${bundled ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400" title="統合済"></span>' : ''}
+                </div>
+                <h2 class="text-sm font-bold text-white leading-snug">${v.title}</h2>
+              </div>
+              <a href="${v.file}#card-A-${targetQ}" data-jump-num="${targetQ}" data-jump-vol="${v.vol}" class="vol-open-link shrink-0 px-3.5 py-2 rounded-xl bg-accent-teal hover:bg-accent-tealHover text-slate-950 font-bold text-xs transition">
+                開く →
+              </a>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="flex-1 h-1.5 rounded-full bg-base-950 overflow-hidden">
+                <div class="h-full bg-accent-teal transition-all duration-300" style="width:${st.pct}%"></div>
+              </div>
+              <div class="shrink-0 flex items-center gap-2.5 text-xs tabular-nums">
+                <span class="text-slate-400">${st.answered}/${st.total}</span>
+                <span class="font-bold ${accCls}">${st.acc === null ? '-' : `${st.acc}%`}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5">
+              <button type="button" data-toggle-sec="${v.vol}" class="text-[11px] text-slate-400 hover:text-accent-teal transition">
+                単元別（${v.sectionObjs.length}） ${exp ? '▴' : '▾'}
+              </button>
+              <div class="flex items-center gap-3">
+                ${st.incorrect > 0 ? `<span class="text-[11px] text-rose-300 tabular-nums">✕ ${st.incorrect}</span>` : ''}
+                ${hasHist ? `<button type="button" data-reset-vol="${v.vol}" class="vol-reset-btn text-[11px] font-bold text-rose-300/90 hover:text-rose-200 transition">↺ リセット</button>` : ''}
+              </div>
+            </div>
+
+            <div class="${exp ? '' : 'hidden'} pt-2 border-t border-slate-800/80 space-y-1">${secHTML}</div>
+          </article>`;
+      }).join('');
+
+      listEl.querySelectorAll('[data-toggle-sec]').forEach((b) => b.addEventListener('click', () => {
+        const n = Number(b.dataset.toggleSec); ui.expandedVols.has(n) ? ui.expandedVols.delete(n) : ui.expandedVols.add(n); renderPortal();
+      }));
+      listEl.querySelectorAll('.vol-reset-btn').forEach((b) => b.addEventListener('click', () => {
+        const v = VOLUMES.find((x) => x.vol === Number(b.dataset.resetVol)); if (v) openScopeReset(`分冊${v.vol}`, v.qNums);
+      }));
+      listEl.querySelectorAll('.sec-reset-btn').forEach((b) => b.addEventListener('click', () => {
+        const v = VOLUMES.find((x) => x.vol === Number(b.dataset.resetSecVol)), s = v?.sectionObjs.find((x) => x.name === b.dataset.resetSecName);
+        if (v && s) openScopeReset(s.name, s.nums);
+      }));
+      listEl.querySelectorAll('.vol-open-link').forEach((a) => a.addEventListener('click', (e) => { if (openQInStudy(Number(a.dataset.jumpNum), Number(a.dataset.jumpVol))) e.preventDefault(); }));
+      listEl.querySelectorAll('.vol-sec-link').forEach((a) => a.addEventListener('click', (e) => { if (openVolInStudy(Number(a.dataset.openVol), a.dataset.openSec)) e.preventDefault(); }));
+    }
+
+    // =========================================================================
+    // 7. TAB 2: 統合問題演習ビュー
+    // =========================================================================
+    const CIRCLES = ['①', '②', '③', '④', '⑤'];
+
+    function populateStudySelects() {
+      const vSel = document.getElementById('study-vol-select'), curV = studyFilter.vol;
+      vSel.innerHTML = `<option value="all">全分冊（${bundledMap.size}問）</option>` + VOLUMES.map((v) => {
+        const c = v.qNums.filter((n) => bundledMap.has(n)).length;
+        return c ? `<option value="${v.vol}">分冊${v.vol}：${v.title}</option>` : '';
+      }).join('');
+      vSel.value = Array.from(vSel.options).some((o) => o.value === curV) ? curV : 'all';
+      studyFilter.vol = vSel.value;
+
+      const sSel = document.getElementById('study-sec-select'), curS = studyFilter.section, secs = [], seen = new Set();
+      getSortedBundled().forEach((q) => { if (studyFilter.vol !== 'all' && String(q.vol) !== studyFilter.vol) return; if (!seen.has(q.section)) { seen.add(q.section); secs.push(q.section); } });
+      sSel.innerHTML = `<option value="all">すべての単元</option>` + secs.map((s) => `<option value="${s}">${s}</option>`).join('');
+      sSel.value = secs.includes(curS) ? curS : 'all';
+      studyFilter.section = sSel.value;
+    }
+
+    function getFilteredStudy() {
+      const kw = studyFilter.keyword.trim().toLowerCase();
+      return getSortedBundled().filter((q) => {
+        if (studyFilter.vol !== 'all' && String(q.vol) !== studyFilter.vol) return false;
+        if (studyFilter.section !== 'all' && q.section !== studyFilter.section) return false;
+        const ans = isAnsweredNum(q.number), cor = isCorrectNum(q.number);
+        if (studyFilter.status === 'unanswered' && ans) return false;
+        if (studyFilter.status === 'incorrect' && !(ans && !cor)) return false;
+        if (studyFilter.status === 'checked' && !state.checked[q.id]) return false;
+        if (studyFilter.status === 'hasFigure' && !q.hasFigure) return false;
+        if (kw) {
+          const hay = [`問${q.number}`, String(q.number), q.section, q.question, ...q.choices, q.rationale].join(' ').toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function buildStudyCard(q) {
+      const sel = state.answers[q.id] || [], answered = isAnsweredNum(q.number), correct = isCorrectNum(q.number), chk = !!state.checked[q.id], need = q.answer.length;
+      const figHTML = q.hasFigure ? (() => {
+        const src = mediaMap[q.id];
+        return `<div class="mt-3 rounded-xl bg-base-900 border border-slate-800 p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-bold text-accent-teal truncate">${q.figureMeta.sourceHint}</span>
+            <div class="flex gap-1 shrink-0">
+              <button type="button" data-action="pdf-crop" data-id="${q.id}" class="px-2 py-1 rounded bg-accent-teal/15 text-accent-teal font-bold">✂️ PDF</button>
+              <button type="button" data-action="file-upload" data-id="${q.id}" class="px-2 py-1 rounded bg-base-800 text-slate-300">📷</button>
+              ${src ? `<button type="button" data-action="img-delete" data-id="${q.id}" class="px-2 py-1 rounded bg-rose-950/60 text-rose-300">削除</button>` : ''}
+            </div>
+          </div>
+          ${src ? `<div class="rounded-lg bg-white p-1.5 flex justify-center cursor-zoom-in" data-action="lightbox" data-id="${q.id}"><img src="${src}" alt="" class="max-h-64 object-contain" /></div>` : ''}
+        </div>`;
+      })() : '';
+
+      const choicesHTML = q.choices.map((txt, i) => {
+        const num = i + 1, picked = sel.includes(num), isAns = q.answer.includes(num);
+        let cls = 'bg-base-900 border-slate-800 text-slate-200 hover:bg-base-800', tag = '';
+        if (answered) {
+          if (isAns && picked) { cls = 'bg-emerald-500/20 border-emerald-400 text-emerald-100 font-medium'; tag = '<span class="ml-auto text-xs font-bold text-emerald-300">◎</span>'; }
+          else if (isAns) { cls = 'bg-emerald-500/10 border-emerald-500/60 text-emerald-200'; tag = '<span class="ml-auto text-xs font-bold text-emerald-300">○</span>'; }
+          else if (picked) { cls = 'bg-rose-500/20 border-rose-400 text-rose-100'; tag = '<span class="ml-auto text-xs font-bold text-rose-300">✕</span>'; }
+          else cls = 'bg-base-900/50 border-slate-800/60 text-slate-500';
+        } else if (picked) { cls = 'bg-accent-teal/20 border-accent-teal text-white'; tag = '<span class="ml-auto text-[11px] font-bold text-accent-teal">選択</span>'; }
+        return `<button type="button" data-action="choose" data-id="${q.id}" data-num="${num}" class="w-full text-left px-3 py-2.5 rounded-xl border text-sm leading-relaxed flex items-start gap-2 transition ${cls}">
+          <span class="font-bold text-accent-teal shrink-0">${CIRCLES[i]}</span><span class="flex-1">${txt}</span>${tag}
+        </button>`;
+      }).join('');
+
+      return `
+        <article id="card-${q.id}" class="rounded-2xl bg-base-850 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="font-extrabold text-accent-teal tabular-nums">問${q.number}</span>
+              <span class="text-slate-500">·</span>
+              <span class="text-slate-400">${q.section}</span>
+              ${need > 1 ? `<span class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 text-[10px] font-bold">${need}つ</span>` : ''}
+              ${answered ? (correct ? '<span class="text-emerald-400 font-bold">◎ 正解</span>' : '<span class="text-rose-400 font-bold">✕ 不正解</span>') : ''}
+            </div>
+            <button type="button" data-action="check" data-id="${q.id}" class="text-base leading-none px-1.5 py-0.5 rounded ${chk ? 'text-amber-400' : 'text-slate-600 hover:text-slate-400'}" aria-label="チェック">${chk ? '★' : '☆'}</button>
+          </div>
+          <p class="text-sm sm:text-[15px] leading-relaxed text-white">${q.question}</p>
+          ${figHTML}
+          <div class="space-y-1.5">${choicesHTML}</div>
+          <div class="flex items-center justify-between pt-1 text-xs">
+            <button type="button" data-action="toggle-exp" data-id="${q.id}" class="text-accent-teal font-semibold hover:underline">${answered ? '解説を開閉' : '解説を見る'}</button>
+            ${sel.length > 0 ? `<button type="button" data-action="clear-one" data-id="${q.id}" class="text-slate-400 hover:text-slate-200">↺ やり直す</button>` : ''}
+          </div>
+          <div class="${answered ? '' : 'hidden'} pt-3 border-t border-slate-800 space-y-2.5" data-exp-box="${q.id}">
+            <div class="rounded-xl bg-base-900 p-3 space-y-1.5">
+              <div class="flex flex-wrap justify-between gap-1 text-xs">
+                <span class="font-bold text-accent-teal">正答：${q.answer.map((n) => CIRCLES[n - 1]).join('・')}</span>
+                <span class="text-[10px] text-slate-400">${q.textRef.replace('救急救命士標準テキスト 改訂第11版：', '11版 ')}</span>
+              </div>
+              <p class="text-xs leading-relaxed text-slate-200">${q.rationale}</p>
+            </div>
+            <div class="space-y-1">
+              ${q.choiceExplanations.map((ce) => `<p class="px-2.5 py-1.5 rounded-lg text-xs leading-relaxed ${ce.isCorrect ? 'bg-emerald-950/35 text-emerald-100' : 'bg-base-900/50 text-slate-300'}"><span class="font-bold mr-1 ${ce.isCorrect ? 'text-emerald-300' : 'text-slate-500'}">${CIRCLES[ce.num - 1]}</span>${ce.text}</p>`).join('')}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderStudy() {
+      const hasData = bundledMap.size > 0;
+      document.getElementById('study-unbundled-notice').classList.toggle('hidden', hasData);
+      document.getElementById('study-workspace').classList.toggle('hidden', !hasData);
+      if (!hasData) return;
+
+      populateStudySelects();
+      document.querySelectorAll('.study-st-btn').forEach((b) => {
+        const a = studyFilter.status === b.dataset.st;
+        b.className = `study-st-btn px-2.5 py-1 rounded-full text-[11px] border transition ${a ? 'bg-accent-teal text-slate-950 border-accent-teal font-bold' : 'bg-base-900 text-slate-300 border-slate-700'}`;
+      });
+
+      const filtered = getFilteredStudy();
+      document.getElementById('study-count-badge').textContent = `${filtered.length}問`;
+      const listEl = document.getElementById('study-question-list'), emptyEl = document.getElementById('study-empty-state');
+      const pTop = document.getElementById('study-pager-top'), pBot = document.getElementById('study-pager-bottom');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); pTop.classList.add('hidden'); pBot.classList.add('hidden'); return;
+      }
+      emptyEl.classList.add('hidden');
+      const totalPages = Math.max(1, Math.ceil(filtered.length / studyFilter.perPage));
+      studyFilter.page = Math.max(1, Math.min(studyFilter.page, totalPages));
+      const start = (studyFilter.page - 1) * studyFilter.perPage;
+      const slice = filtered.slice(start, start + studyFilter.perPage);
+      listEl.innerHTML = slice.map(buildStudyCard).join('');
+
+      const info = `${start + 1}〜${start + slice.length} / ${filtered.length}問（${studyFilter.page}/${totalPages}頁）`;
+      document.getElementById('study-pager-info-top').textContent = info;
+      document.getElementById('study-pager-info-bottom').textContent = info;
+      pTop.classList.toggle('hidden', totalPages <= 1);
+      pBot.classList.toggle('hidden', totalPages <= 1);
+      document.querySelectorAll('[data-page-nav="prev"]').forEach((b) => { b.disabled = studyFilter.page <= 1; });
+      document.querySelectorAll('[data-page-nav="next"]').forEach((b) => { b.disabled = studyFilter.page >= totalPages; });
+    }
+
+    function updateStudyCard(id) {
+      const q = bundledMap.get(Number(id.slice(2))), old = document.getElementById(`card-${id}`);
+      if (!q || !old) return;
+      const tmp = document.createElement('div'); tmp.innerHTML = buildStudyCard(q).trim();
+      old.replaceWith(tmp.firstElementChild);
+      renderHeaderBadges();
+    }
+
+    // =========================================================================
+    // 8. TAB 3: 要復習タブ
+    // =========================================================================
+    function renderReview() {
+      document.querySelectorAll('.review-mode-btn').forEach((b) => {
+        const a = ui.reviewMode === b.dataset.reviewMode;
+        b.className = `review-mode-btn px-3 py-1.5 rounded-lg text-xs font-bold border transition ${a ? 'bg-accent-teal text-slate-950 border-accent-teal' : 'bg-base-850 text-slate-300 border-slate-700'}`;
+      });
+      const incAll = ALL_Q_NUMS.filter((n) => isAnsweredNum(n) && !isCorrectNum(n));
+      const resetIncBtn = document.getElementById('btn-review-reset-incorrect');
+      resetIncBtn.disabled = incAll.length === 0;
+      resetIncBtn.classList.toggle('opacity-35', incAll.length === 0);
+
+      const blocks = [];
+      VOLUMES.forEach((v) => {
+        const items = [];
+        v.qNums.forEach((n) => {
+          const inc = isAnsweredNum(n) && !isCorrectNum(n), chk = !!state.checked[`A-${n}`];
+          if ((ui.reviewMode === 'incorrect' && inc) || (ui.reviewMode === 'checked' && chk) || (ui.reviewMode === 'both' && (inc || chk))) items.push({ n, inc, chk });
+        });
+        if (items.length) {
+          blocks.push(`<div class="rounded-2xl bg-base-850 border border-slate-800 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-white">分冊${v.vol}｜${v.title}</span>
+              <span class="text-slate-400 tabular-nums">${items.length}問</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${items.map((it) => `<a href="${v.file}#card-A-${it.n}" data-jump-num="${it.n}" data-jump-vol="${v.vol}" class="rev-chip px-2.5 py-1 rounded-lg border text-xs font-bold tabular-nums ${
+                it.inc ? 'bg-rose-500/15 border-rose-500/40 text-rose-200' : 'bg-amber-500/15 border-amber-500/40 text-amber-200'
+              }">${it.inc ? '✕' : ''}${it.chk ? '★' : ''} 問${it.n}</a>`).join('')}
+            </div>
+          </div>`);
+        }
+      });
+      const body = document.getElementById('review-hub-body');
+      body.innerHTML = blocks.length ? blocks.join('') : `<div class="rounded-2xl bg-base-850 border border-slate-800 py-12 text-center text-xs text-slate-400">現在、要復習の問題はありません。</div>`;
+      body.querySelectorAll('.rev-chip').forEach((a) => a.addEventListener('click', (e) => { if (openQInStudy(Number(a.dataset.jumpNum), Number(a.dataset.jumpVol))) e.preventDefault(); }));
+    }
+
+    // =========================================================================
+    // 9. 合体モーダル・PDF処理
+    // =========================================================================
+    function renderMergeChecklist() {
+      const done = VOLUMES.filter(isVolBundled).length;
+      document.getElementById('merge-progress-text').textContent = `${done} / 14分冊（${bundledMap.size}問）`;
+      document.getElementById('btn-download-merged-html').disabled = bundledMap.size === 0;
+      document.getElementById('btn-go-study-after-merge').disabled = bundledMap.size === 0;
+      document.getElementById('merge-vol-checklist').innerHTML = VOLUMES.map((v) => {
+        const ok = isVolBundled(v);
+        return `<div class="px-2 py-1.5 rounded-lg border text-[11px] text-center ${ok ? 'bg-emerald-950/40 border-emerald-600/50 text-emerald-200 font-bold' : 'bg-base-900 border-slate-800 text-slate-500'}">${ok ? '✓' : '·'} 分冊${v.vol}</div>`;
+      }).join('');
+    }
+    async function handleMergeFiles(files) {
+      let ok = 0;
+      for (const f of Array.from(files || [])) {
+        try {
+          const p = parseUploadedHtml(await f.text());
+          if (p && p.tuples.length) {
+            ok++; p.tuples.forEach((t) => bundledMap.set(t[0], tupleToQ(t)));
+            for (const [k, v] of Object.entries(p.images || {})) if (v && !mediaMap[k]) await saveMediaItem(k, v);
+          }
+        } catch (e) {}
+      }
+      if (ok) { await saveBundledCache(); renderMergeChecklist(); renderCurrentTab(); showToast(`${ok}ファイル読込完了（計${bundledMap.size}問）`); }
+      else showToast('分冊HTMLを認識できませんでした');
+    }
+
+    if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    async function loadPdfFile(f) {
+      if (!f) return;
+      try {
+        pdfDoc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+        document.getElementById('pdf-loaded-status').textContent = `PDF読込済（${pdfDoc.numPages}頁）`;
+        document.getElementById('pdf-total-pages').textContent = pdfDoc.numPages;
+        showToast('別冊PDFを読み込みました');
+        if (pdfTargetId) openPdfCrop(pdfTargetId);
+      } catch (e) { showToast('PDFの読込に失敗しました'); }
+    }
+    async function renderPdfPage(p) {
+      if (!pdfDoc) return;
+      pdfCurrentPage = Math.max(1, Math.min(p, pdfDoc.numPages));
+      document.getElementById('input-pdf-page').value = pdfCurrentPage;
+      cropSelection = null; document.getElementById('pdf-crop-rect').classList.add('hidden'); document.getElementById('btn-pdf-apply-crop').disabled = true;
+      const page = await pdfDoc.getPage(pdfCurrentPage), vp = page.getViewport({ scale: 1.8 }), c = document.getElementById('pdf-render-canvas');
+      c.width = vp.width; c.height = vp.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    }
+    function openPdfCrop(qId) {
+      pdfTargetId = qId;
+      const q = bundledMap.get(Number(qId.slice(2))); if (!q || !q.hasFigure) return;
+      if (!pdfDoc) { showToast('問題集PDFを選択してください'); document.getElementById('input-pdf-file').click(); return; }
+      const m = document.getElementById('pdf-crop-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('pdf-modal-title').textContent = q.figureMeta.label;
+      document.getElementById('pdf-modal-subtitle').textContent = q.figureMeta.sourceHint;
+      renderPdfPage(Math.min(pdfDoc.numPages >= 200 ? q.figureMeta.pdfPage : q.figureMeta.bessatsuPage, pdfDoc.numPages));
+    }
+    function closePdfCrop() { const m = document.getElementById('pdf-crop-modal'); m.classList.add('hidden'); m.classList.remove('flex'); pdfTargetId = null; }
+    (function setupCrop() {
+      const stage = document.getElementById('pdf-crop-stage'), rect = document.getElementById('pdf-crop-rect');
+      let drag = false, sx = 0, sy = 0;
+      const pos = (e) => { const r = stage.getBoundingClientRect(); return { x: Math.max(0, Math.min(e.clientX - r.left, r.width)), y: Math.max(0, Math.min(e.clientY - r.top, r.height)), w: r.width, h: r.height }; };
+      stage.addEventListener('pointerdown', (e) => { drag = true; stage.setPointerCapture(e.pointerId); const p = pos(e); sx = p.x; sy = p.y; cropSelection = null; rect.classList.remove('hidden'); rect.style.left = `${sx}px`; rect.style.top = `${sy}px`; rect.style.width = '0px'; rect.style.height = '0px'; });
+      stage.addEventListener('pointermove', (e) => { if (!drag) return; const p = pos(e), x = Math.min(sx, p.x), y = Math.min(sy, p.y), w = Math.abs(p.x - sx), h = Math.abs(p.y - sy); rect.style.left = `${x}px`; rect.style.top = `${y}px`; rect.style.width = `${w}px`; rect.style.height = `${h}px`; if (w > 12 && h > 12) { cropSelection = { xr: x / p.w, yr: y / p.h, wr: w / p.w, hr: h / p.h }; document.getElementById('btn-pdf-apply-crop').disabled = false; } });
+      stage.addEventListener('pointerup', () => { drag = false; });
+    })();
+
+    // =========================================================================
+    // 10. イベントバインド
+    // =========================================================================
+    document.getElementById('tab-portal').addEventListener('click', () => switchTab('portal'));
+    document.getElementById('tab-study').addEventListener('click', () => switchTab('study'));
+    document.getElementById('tab-review').addEventListener('click', () => switchTab('review'));
+
+    document.getElementById('btn-continue-last').addEventListener('click', (e) => { if (openQInStudy(Number(e.currentTarget.dataset.jumpNum), Number(e.currentTarget.dataset.jumpVol))) e.preventDefault(); });
+    document.getElementById('direct-jump-link').addEventListener('click', (e) => { if (openQInStudy(Number(e.currentTarget.dataset.jumpNum), Number(e.currentTarget.dataset.jumpVol))) e.preventDefault(); });
+
+    const pSearch = document.getElementById('portal-search'), pClr = document.getElementById('btn-clear-portal-search');
+    pSearch.addEventListener('input', () => { ui.keyword = pSearch.value; pClr.classList.toggle('hidden', !ui.keyword); renderPortal(); });
+    pClr.addEventListener('click', () => { pSearch.value = ''; ui.keyword = ''; pClr.classList.add('hidden'); renderPortal(); });
+    document.getElementById('portal-group-select').addEventListener('change', (e) => { ui.group = e.target.value; renderPortal(); });
+    document.getElementById('sort-select').addEventListener('change', (e) => { ui.sort = e.target.value; renderPortal(); });
+
+    // 範囲リセット
+    document.getElementById('btn-scope-reset-answers').addEventListener('click', () => execScopeReset('answers'));
+    document.getElementById('btn-scope-reset-incorrect').addEventListener('click', () => execScopeReset('incorrect'));
+    document.getElementById('btn-scope-reset-all').addEventListener('click', () => execScopeReset('all'));
+    document.getElementById('btn-scope-reset-cancel').addEventListener('click', closeScopeReset);
+    document.getElementById('scope-reset-modal').addEventListener('click', (e) => { if (e.target.id === 'scope-reset-modal') closeScopeReset(); });
+
+    // 演習コントロール
+    document.getElementById('btn-study-open-reset').addEventListener('click', () => {
+      const f = getFilteredStudy(); if (!f.length) return;
+      const vText = document.getElementById('study-vol-select').selectedOptions[0]?.textContent || '表示中';
+      openScopeReset(vText, f.map((q) => q.number));
+    });
+    document.getElementById('btn-study-toggle-filter').addEventListener('click', () => document.getElementById('study-filter-panel').classList.toggle('hidden'));
+    document.getElementById('study-vol-select').addEventListener('change', (e) => { studyFilter.vol = e.target.value; studyFilter.section = 'all'; studyFilter.page = 1; renderStudy(); });
+    document.getElementById('study-sec-select').addEventListener('change', (e) => { studyFilter.section = e.target.value; studyFilter.page = 1; renderStudy(); });
+    document.getElementById('study-search-input').addEventListener('input', (e) => { studyFilter.keyword = e.target.value; studyFilter.page = 1; renderStudy(); });
+    document.querySelectorAll('.study-st-btn').forEach((b) => b.addEventListener('click', () => { studyFilter.status = b.dataset.st; studyFilter.page = 1; renderStudy(); }));
+    const clearStudy = () => { studyFilter = { ...studyFilter, vol: 'all', section: 'all', status: 'all', keyword: '', page: 1 }; document.getElementById('study-search-input').value = ''; renderStudy(); };
+    document.getElementById('btn-reset-study-filters').addEventListener('click', clearStudy);
+    document.getElementById('btn-study-empty-reset').addEventListener('click', clearStudy);
+    document.querySelectorAll('[data-page-nav]').forEach((b) => b.addEventListener('click', () => { studyFilter.page += b.dataset.pageNav === 'next' ? 1 : -1; renderStudy(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+
+    document.getElementById('study-question-list').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-action]'); if (!btn) return;
+      const act = btn.dataset.action, id = btn.dataset.id, q = bundledMap.get(Number(id.slice(2))); if (!q) return;
+      if (act === 'choose') {
+        const num = Number(btn.dataset.num), need = q.answer.length;
+        let cur = Array.isArray(state.answers[id]) ? [...state.answers[id]] : [];
+        if (need === 1) cur = [num];
+        else { if (cur.length === need) cur = []; cur = cur.includes(num) ? cur.filter((x) => x !== num) : (cur.length < need ? [...cur, num] : cur); }
+        state.answers[id] = cur; state.lastId = id; saveState(); updateStudyCard(id);
+      } else if (act === 'check') { state.checked[id] = !state.checked[id]; if (!state.checked[id]) delete state.checked[id]; saveState(); updateStudyCard(id); }
+      else if (act === 'toggle-exp') document.querySelector(`[data-exp-box="${id}"]`)?.classList.toggle('hidden');
+      else if (act === 'clear-one') { delete state.answers[id]; saveState(); updateStudyCard(id); }
+      else if (act === 'pdf-crop') openPdfCrop(id);
+      else if (act === 'file-upload') { singleImgTargetId = id; document.getElementById('input-single-image').click(); }
+      else if (act === 'img-delete') { await deleteMediaItem(id); updateStudyCard(id); showToast('画像を削除しました'); }
+      else if (act === 'lightbox') {
+        const src = mediaMap[id]; if (!src) return;
+        document.getElementById('lightbox-img').src = src; document.getElementById('lightbox-caption').textContent = q.figureMeta.sourceHint;
+        const lb = document.getElementById('lightbox-modal'); lb.classList.remove('hidden'); lb.classList.add('flex');
+      }
+    });
+
+    // 要復習タブ
+    document.querySelectorAll('.review-mode-btn').forEach((b) => b.addEventListener('click', () => { ui.reviewMode = b.dataset.reviewMode; renderReview(); }));
+    document.getElementById('btn-review-reset-incorrect').addEventListener('click', () => {
+      const inc = ALL_Q_NUMS.filter((n) => isAnsweredNum(n) && !isCorrectNum(n));
+      if (inc.length) openScopeReset('全分冊の不正解', inc);
+    });
+
+    // 合体モーダル
+    const mModal = document.getElementById('merge-modal');
+    const openMerge = () => { renderMergeChecklist(); mModal.classList.remove('hidden'); mModal.classList.add('flex'); };
+    const closeMerge = () => { mModal.classList.add('hidden'); mModal.classList.remove('flex'); };
+    document.getElementById('btn-open-merge-modal').addEventListener('click', openMerge);
+    document.getElementById('btn-notice-open-merge').addEventListener('click', openMerge);
+    document.getElementById('btn-close-merge-modal').addEventListener('click', closeMerge);
+    mModal.addEventListener('click', (e) => { if (e.target.id === 'merge-modal') closeMerge(); });
+    const dz = document.getElementById('merge-dropzone');
+    ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('dropzone-active'); }));
+    ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('dropzone-active'); }));
+    dz.addEventListener('drop', (e) => handleMergeFiles(e.dataTransfer.files));
+    document.getElementById('input-merge-files').addEventListener('change', (e) => { handleMergeFiles(e.target.files); e.target.value = ''; });
+    document.getElementById('btn-download-merged-html').addEventListener('click', exportAllInOneHtml);
+    document.getElementById('btn-go-study-after-merge').addEventListener('click', () => { closeMerge(); switchTab('study'); });
+    document.getElementById('btn-clear-bundle-cache').addEventListener('click', async () => { await clearBundledCache(); renderMergeChecklist(); renderCurrentTab(); showToast('読込データをクリアしました'); });
+
+    // PDF・画像
+    document.getElementById('input-pdf-file').addEventListener('change', (e) => loadPdfFile(e.target.files[0]));
+    document.getElementById('btn-close-pdf-modal').addEventListener('click', closePdfCrop);
+    document.getElementById('btn-pdf-prev').addEventListener('click', () => renderPdfPage(pdfCurrentPage - 1));
+    document.getElementById('btn-pdf-next').addEventListener('click', () => renderPdfPage(pdfCurrentPage + 1));
+    document.getElementById('input-pdf-page').addEventListener('change', (e) => renderPdfPage(Number(e.target.value)));
+    document.getElementById('btn-pdf-apply-crop').addEventListener('click', async () => {
+      if (!cropSelection || !pdfTargetId) return;
+      const s = document.getElementById('pdf-render-canvas'), out = document.createElement('canvas');
+      const sx = Math.round(cropSelection.xr * s.width), sy = Math.round(cropSelection.yr * s.height), sw = Math.round(cropSelection.wr * s.width), sh = Math.round(cropSelection.hr * s.height);
+      out.width = sw; out.height = sh; out.getContext('2d').drawImage(s, sx, sy, sw, sh, 0, 0, sw, sh);
+      const id = pdfTargetId; await saveMediaItem(id, out.toDataURL('image/png')); closePdfCrop(); updateStudyCard(id); showToast('画像を登録しました');
+    });
+    document.getElementById('btn-pdf-use-fullpage').addEventListener('click', async () => {
+      if (!pdfTargetId) return;
+      const id = pdfTargetId; await saveMediaItem(id, document.getElementById('pdf-render-canvas').toDataURL('image/png')); closePdfCrop(); updateStudyCard(id); showToast('画像を登録しました');
+    });
+    document.getElementById('input-single-image').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f || !singleImgTargetId) return;
+      const r = new FileReader(); r.onload = async () => { const id = singleImgTargetId; await saveMediaItem(id, r.result); updateStudyCard(id); showToast('画像を登録しました'); e.target.value = ''; }; r.readAsDataURL(f);
+    });
+    document.getElementById('btn-close-lightbox').addEventListener('click', () => { const lb = document.getElementById('lightbox-modal'); lb.classList.add('hidden'); lb.classList.remove('flex'); });
+    document.getElementById('lightbox-modal').addEventListener('click', (e) => { if (e.target.id === 'lightbox-modal') { e.target.classList.add('hidden'); e.target.classList.remove('flex'); } });
+
+    // データ・一括リセットモーダル
+    const dModal = document.getElementById('data-modal'), rInit = document.getElementById('reset-actions-initial'), rConf = document.getElementById('reset-confirm-box'), rText = document.getElementById('reset-confirm-text');
+    const closeData = () => { dModal.classList.add('hidden'); dModal.classList.remove('flex'); ui.pendingReset = null; rConf.classList.add('hidden'); rInit.classList.remove('hidden'); };
+    document.getElementById('btn-open-data-modal').addEventListener('click', () => { dModal.classList.remove('hidden'); dModal.classList.add('flex'); });
+    document.getElementById('btn-close-data-modal').addEventListener('click', closeData);
+    dModal.addEventListener('click', (e) => { if (e.target.id === 'data-modal') closeData(); });
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'emt_exam_a_40_49', exportedAt: new Date().toISOString(), state }, null, 2)], { type: 'application/json' }));
+      a.download = `emt_exam_backup_${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`; a.click(); URL.revokeObjectURL(a.href); showToast('JSONを保存しました');
+    });
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => {
+        try { const inc = JSON.parse(r.result).state || JSON.parse(r.result); Object.assign(state.answers, inc.answers || {}); Object.assign(state.checked, inc.checked || {}); if (inc.lastId) state.lastId = inc.lastId; saveState(); closeData(); renderCurrentTab(); showToast('履歴を復元しました'); }
+        catch (err) { showToast('JSON読込に失敗しました'); }
+        e.target.value = '';
+      }; r.readAsText(f);
+    });
+    const askR = (act, msg) => { ui.pendingReset = act; rText.textContent = msg; rInit.classList.add('hidden'); rConf.classList.remove('hidden'); };
+    document.getElementById('btn-ask-reset-answers').addEventListener('click', () => askR('answers', '全1,168問の解答履歴をリセットしますか？'));
+    document.getElementById('btn-ask-reset-incorrect').addEventListener('click', () => askR('incorrect', '全1,168問の不正解のみリセットしますか？'));
+    document.getElementById('btn-ask-reset-all').addEventListener('click', () => askR('all', '全1,168問の解答と★をすべてリセットしますか？'));
+    document.getElementById('btn-ask-reset-media').addEventListener('click', () => askR('media', '登録済みの別冊画像をすべて削除しますか？'));
+    document.getElementById('btn-confirm-cancel').addEventListener('click', () => { ui.pendingReset = null; rConf.classList.add('hidden'); rInit.classList.remove('hidden'); });
+    document.getElementById('btn-confirm-execute').addEventListener('click', async () => {
+      if (ui.pendingReset === 'answers') { state.answers = {}; state.lastId = null; saveState(); showToast('全解答をリセットしました'); }
+      else if (ui.pendingReset === 'incorrect') { ALL_Q_NUMS.forEach((n) => { if (isAnsweredNum(n) && !isCorrectNum(n)) delete state.answers[`A-${n}`]; }); saveState(); showToast('全不正解をリセットしました'); }
+      else if (ui.pendingReset === 'all') { state = { answers: {}, checked: {}, lastId: null }; saveState(); showToast('全データをリセットしました'); }
+      else if (ui.pendingReset === 'media') { await clearAllMediaDB(); showToast('画像をすべて削除しました'); }
+      closeData(); renderCurrentTab();
+    });
+
+    window.addEventListener('focus', async () => { loadState(); await loadAllMedia(); renderCurrentTab(); });
+    window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY) { loadState(); renderCurrentTab(); } });
+    const topBtn = document.getElementById('btn-scroll-top');
+    window.addEventListener('scroll', () => { const s = window.scrollY > 320; topBtn.classList.toggle('opacity-0', !s); topBtn.classList.toggle('pointer-events-none', !s); topBtn.classList.toggle('translate-y-2', !s); });
+    topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    (async function init() { loadState(); await loadAllMedia(); await loadBundledQuestions(); switchTab('portal'); })();
+  </script>
+</body>
+</html>
