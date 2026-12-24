@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>救急救命士 国家試験対策 総合ポータル</title>
+  <style>
+    /* ============================================================
+       テーマ & デザイントークン（外部CDN完全非依存）
+       ============================================================ */
+    :root {
+      --bg: #0b0f13;
+      --bg-elev: #10161d;
+      --card: #131a21;
+      --card-hover: #18212b;
+      --surface: #1a232d;
+      --border: #24313d;
+      --border-strong: #334556;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --nav-h: 64px;
+
+      /* 問題区分アクセントカラー */
+      --c-a: #22d3ee;   /* A問題: シアン */
+      --c-a-bg: rgba(34, 211, 238, 0.12);
+      --c-b: #34d399;   /* B問題: エメラルド */
+      --c-b-bg: rgba(52, 211, 153, 0.12);
+      --c-c: #fbbf24;   /* C問題: アンバー */
+      --c-c-bg: rgba(251, 191, 36, 0.12);
+      --c-d: #fb923c;   /* D問題: オレンジ */
+      --c-d-bg: rgba(251, 146, 60, 0.12);
+      --c-cd: #a78bfa;  /* CD40-44: バイオレット */
+      --c-cd-bg: rgba(167, 139, 250, 0.12);
+      --c-el: #fb7185;  /* エルスタ: ローズ */
+      --c-el-bg: rgba(251, 113, 133, 0.12);
+      --c-ok: #34d399;
+      --c-warn: #fbbf24;
+      --c-err: #f87171;
+    }
+
+    html[data-theme="slate"] {
+      --bg: #161f29;
+      --bg-elev: #1b2633;
+      --card: #1f2b38;
+      --card-hover: #263445;
+      --surface: #283748;
+      --border: #36495e;
+      --border-strong: #4a627d;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-dim: #94a3b8;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 820px) {
+      body { padding-bottom: 48px; }
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; padding: 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 0 20px; }
+    }
+
+    /* ============================================================
+       ヘッダー & 常設クイックタブ（Sticky）
+       ============================================================ */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 15, 19, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="slate"] .app-header {
+      background: rgba(22, 31, 41, 0.94);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--c-a), var(--c-b));
+      color: #0b0f13;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (min-width: 640px) {
+      .brand-title { font-size: 17px; }
+    }
+    .brand-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: none;
+    }
+    @media (min-width: 520px) { .brand-sub { display: block; } }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .icon-btn:hover { background: var(--card-hover); border-color: var(--border-strong); }
+    .icon-btn:active { transform: scale(0.97); }
+    .btn-label-sm { display: none; }
+    @media (min-width: 560px) { .btn-label-sm { display: inline; } }
+
+    .quick-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 0 0 10px;
+      scrollbar-width: none;
+    }
+    .quick-tabs::-webkit-scrollbar { display: none; }
+    .q-tab {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+    .q-tab .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .q-tab:hover { color: var(--text); border-color: var(--border-strong); }
+    .q-tab.active {
+      color: #0b0f13;
+      border-color: transparent;
+      font-weight: 800;
+    }
+    .q-tab[data-view="home"].active { background: #e2e8f0; }
+    .q-tab[data-view="a"].active { background: var(--c-a); }
+    .q-tab[data-view="b"].active { background: var(--c-b); }
+    .q-tab[data-view="c"].active { background: var(--c-c); }
+    .q-tab[data-view="d"].active { background: var(--c-d); }
+    .q-tab[data-view="cd"].active { background: var(--c-cd); }
+    .q-tab[data-view="elsta"].active { background: var(--c-el); }
+    .q-tab[data-view="tools"].active { background: #cbd5e1; }
+
+    /* スマホ下部ナビ */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 45;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(11, 15, 19, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+    }
+    html[data-theme="slate"] .bottom-nav {
+      background: rgba(22, 31, 41, 0.97);
+    }
+    @media (min-width: 820px) { .bottom-nav { display: none; } }
+    .b-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .b-nav-btn .emblem {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    .b-nav-btn.active { color: var(--text); }
+    .b-nav-btn[data-view="a"].active { color: var(--c-a); }
+    .b-nav-btn[data-view="b"].active { color: var(--c-b); }
+    .b-nav-btn[data-view="c"].active { color: var(--c-c); }
+    .b-nav-btn[data-view="d"].active { color: var(--c-d); }
+    .b-nav-btn[data-view="tools"].active { color: #e2e8f0; }
+
+    /* ============================================================
+       共通セクション・カード
+       ============================================================ */
+    main { padding-top: 16px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 22px 0 12px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-head p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* ============================================================
+       ライブ総合ダッシュボード帯
+       ============================================================ */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 14px;
+    }
+    @media (min-width: 720px) {
+      .kpi-strip { grid-template-columns: repeat(4, 1fr); padding: 16px; gap: 12px; }
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .kpi-val { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .kpi-sub { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .resume-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(52, 211, 153, 0.14));
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: var(--text);
+      font-weight: 700;
+      text-align: left;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .resume-btn:hover { border-color: var(--c-a); transform: translateY(-1px); }
+    .resume-btn .r-cta {
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: var(--c-a);
+      color: #0b0f13;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       巨大な2×2 A・B・C・D選択ランチャー
+       ============================================================ */
+    .abcd-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .abcd-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    }
+    .big-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      text-align: left;
+    }
+    .big-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      background: var(--accent);
+    }
+    .big-card:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: var(--accent);
+    }
+    .big-card:active { transform: scale(0.99); }
+    .big-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .big-emblem-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .big-emblem {
+      width: 66px;
+      height: 66px;
+      border-radius: 18px;
+      background: var(--accent-bg);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-size: 38px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      letter-spacing: -0.04em;
+    }
+    .big-titles h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .type-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .big-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .meta-pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+    .meta-pill strong { color: var(--text); }
+    .big-stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .big-action {
+      margin-top: auto;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #0b0f13;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s;
+    }
+    .big-card:hover .big-action { opacity: 0.92; }
+
+    /* サブワイドカード */
+    .sub-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (min-width: 720px) {
+      .sub-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .wide-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+      text-align: left;
+    }
+    .wide-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: var(--accent);
+    }
+    .wide-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .wide-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .wide-card h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .wide-card p { margin: 0; font-size: 12px; color: var(--text-muted); }
+
+    /* 図解＆合格ラインメーター */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 820px) {
+      .info-grid { grid-template-columns: 1.35fr 1fr; }
+    }
+    .panel-pad { padding: 16px; }
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .meter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .meter-card:last-child { margin-bottom: 0; }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .meter-track {
+      position: relative;
+      height: 12px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .meter-target {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 6px rgba(255,255,255,0.8);
+    }
+
+    /* 最近開いた分冊 */
+    .recent-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 600px) {
+      .recent-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 900px) {
+      .recent-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .recent-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      transition: border-color 0.15s;
+    }
+    .recent-chip:hover { border-color: var(--c-a); }
+
+    /* ============================================================
+       各区分専用ビュー
+       ============================================================ */
+    .cat-banner {
+      position: relative;
+      padding: 18px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cat-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      background: var(--accent);
+    }
+    .cat-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .cat-banner-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin: 14px 0 12px;
+    }
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .chip-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip-btn.active {
+      background: var(--accent, var(--c-a));
+      color: #0b0f13;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .vol-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .vol-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    }
+    .vol-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .vol-card:hover { border-color: var(--accent, var(--border-strong)); }
+    .vol-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+    .vol-num-badge {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 8px;
+      border-radius: 12px;
+      background: var(--accent-bg);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .vol-title { margin: 0; font-size: 15px; font-weight: 800; }
+    .vol-desc { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+    .vol-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .tag.ok { color: var(--c-ok); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.1); }
+    .tag.warn { color: var(--c-warn); border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.1); }
+    .tag.err { color: var(--c-err); border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.1); }
+    .vol-file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .vol-open-btn {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #0b0f13;
+      font-size: 13px;
+      font-weight: 900;
+      transition: opacity 0.15s;
+    }
+    .vol-open-btn:hover { opacity: 0.9; }
+    .vol-open-btn.planned {
+      background: var(--surface);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      cursor: default;
+    }
+
+    .notice-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-top: 12px;
+    }
+    .notice-box strong { color: var(--text); }
+
+    /* ============================================================
+       管理・ツール画面
+       ============================================================ */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .tool-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .tool-card h3 { margin: 0; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 15px; border-radius: 12px;
+      background: var(--c-a); color: #0b0f13;
+      font-size: 13px; font-weight: 800;
+    }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border-strong); color: var(--text);
+      font-size: 12px; font-weight: 700;
+    }
+    .btn-danger {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 12px;
+      background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.45); color: #fca5a5;
+      font-size: 12px; font-weight: 800;
+    }
+    .drop-zone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      background: var(--bg-elev);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .drop-zone:hover, .drop-zone.drag { border-color: var(--c-a); }
+    .diag-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+    .diag-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 9px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    /* ============================================================
+       モーダル（検索・編集・確認）
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.center { align-items: center; }
+    .modal-panel {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      margin-top: 24px;
+    }
+    .modal-backdrop.center .modal-panel { max-width: 460px; margin-top: 0; }
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .modal-body { padding: 14px 16px; max-height: 70vh; overflow-y: auto; }
+    .input, .select {
+      width: 100%;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--c-a); }
+    .form-field { margin-bottom: 12px; }
+    .form-field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+
+    /* トースト */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--c-a);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+      max-width: 92vw;
+    }
+    @media (min-width: 820px) { .toast { bottom: 26px; } }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    footer.app-footer {
+      margin-top: 30px;
+      padding: 16px 0 6px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. ヘッダー & 常設クイックタブ -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <a href="#home" class="brand" aria-label="トップへ戻る">
+          <div class="brand-logo" aria-hidden="true">救</div>
+          <div style="min-width:0">
+            <div class="brand-title">救急救命士 国家試験対策 総合ポータル</div>
+            <div class="brand-sub">A・B・C・D問題＋CD40-44＋エルスタ特別問題集｜24MB上限対応</div>
+          </div>
+        </a>
+        <div class="header-actions">
+          <button type="button" id="btn-open-search" class="icon-btn" title="検索・問題ジャンプ ( / キー )">
+            <span aria-hidden="true">🔍</span>
+            <span class="btn-label-sm">検索・ジャンプ</span>
+          </button>
+          <button type="button" id="btn-theme-toggle" class="icon-btn" title="テーマ切替">
+            <span id="theme-icon" aria-hidden="true">🌙</span>
+            <span id="theme-label" class="btn-label-sm">ダーク</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="quick-tabs" id="quick-tabs" aria-label="問題区分クイック切替">
+        <button type="button" class="q-tab" data-view="home">🏠 トップ</button>
+        <button type="button" class="q-tab" data-view="a"><span class="dot" style="background:var(--c-a)"></span>A問題</button>
+        <button type="button" class="q-tab" data-view="b"><span class="dot" style="background:var(--c-b)"></span>B問題</button>
+        <button type="button" class="q-tab" data-view="c"><span class="dot" style="background:var(--c-c)"></span>C問題</button>
+        <button type="button" class="q-tab" data-view="d"><span class="dot" style="background:var(--c-d)"></span>D問題</button>
+        <button type="button" class="q-tab" data-view="cd"><span class="dot" style="background:var(--c-cd)"></span>CD40-44</button>
+        <button type="button" class="q-tab" data-view="elsta"><span class="dot" style="background:var(--c-el)"></span>特別問題集</button>
+        <button type="button" class="q-tab" data-view="tools">🛠️ 管理</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 2. メイン描画エリア -->
+  <main class="container" id="app-main"></main>
+
+  <footer class="container app-footer">
+    救急救命士 国家試験対策 総合ポータル（index.html）｜ 外部CDN非依存・オフライン動作対応・端末内保存のみ
+  </footer>
+
+  <!-- スマホ下部ナビ -->
+  <nav class="bottom-nav" id="bottom-nav" aria-label="下部ナビゲーション">
+    <button type="button" class="b-nav-btn" data-view="home"><span class="emblem">🏠</span><span>トップ</span></button>
+    <button type="button" class="b-nav-btn" data-view="a"><span class="emblem">A</span><span>一般</span></button>
+    <button type="button" class="b-nav-btn" data-view="b"><span class="emblem">B</span><span>必修</span></button>
+    <button type="button" class="b-nav-btn" data-view="c"><span class="emblem">C</span><span>必状</span></button>
+    <button type="button" class="b-nav-btn" data-view="d"><span class="emblem">D</span><span>一状</span></button>
+    <button type="button" class="b-nav-btn" data-view="tools"><span class="emblem">🛠️</span><span>管理</span></button>
+  </nav>
+
+  <!-- 検索・問題ジャンプ・要復習モーダル -->
+  <div id="search-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="検索・問題ジャンプ">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3>🔍 検索・問題番号ダイレクトジャンプ</h3>
+        <button type="button" id="btn-close-search" class="icon-btn">✕ 閉じる</button>
+      </div>
+      <div class="modal-body">
+        <div class="filter-row" style="margin-top:0">
+          <button type="button" class="chip-btn active" data-mtab="search">検索・ジャンプ</button>
+          <button type="button" class="chip-btn" data-mtab="review">★ 要復習ピックアップ</button>
+        </div>
+        <div id="mtab-search">
+          <input id="global-search-input" type="search" class="input" placeholder="例: 741, A-741, B-120, C48-3, D48-2, D49-38, CD1-5, E1-181, 心電図, 熱傷" autocomplete="off" />
+          <div style="font-size:11px;color:var(--text-dim);margin:6px 0 12px">
+            問題番号を入力すると該当分冊の <code>#card-ID</code> へ一発ジャンプできます。
+          </div>
+          <div id="search-results" class="diag-list"></div>
+        </div>
+        <div id="mtab-review" class="hidden">
+          <div id="review-results" class="diag-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分冊編集・追加モーダル -->
+  <div id="edit-modal" class="modal-backdrop center hidden" role="dialog" aria-modal="true" aria-label="分冊編集">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="edit-modal-title">分冊を編集</h3>
+        <button type="button" id="btn-close-edit" class="icon-btn">✕</button>
+      </div>
+      <form id="edit-form" class="modal-body">
+        <input type="hidden" id="edit-uid" />
+        <div class="form-field">
+          <label for="edit-series">問題区分</label>
+          <select id="edit-series" class="select">
+            <option value="A">A問題（一般・1点）</option>
+            <option value="B">B問題（必修一般・1点）</option>
+            <option value="C">C問題（必修状況・2.5点）</option>
+            <option value="D">D問題（一般状況・2.5点）</option>
+            <option value="CD">CD40-44（状況設定1〜8）</option>
+            <option value="E1">エルスタ特別問題集①〜⑤</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="edit-title">タイトル</label>
+          <input id="edit-title" type="text" class="input" required />
+        </div>
+        <div class="form-field">
+          <label for="edit-file">HTMLファイル名</label>
+          <input id="edit-file" type="text" class="input" required />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-field">
+            <label for="edit-count">問題数</label>
+            <input id="edit-count" type="number" min="0" class="input" value="0" />
+          </div>
+          <div class="form-field">
+            <label for="edit-status">公開状態</label>
+            <select id="edit-status" class="select">
+              <option value="ready">公開中</option>
+              <option value="planned">準備中</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="edit-desc">範囲・メモ</label>
+          <input id="edit-desc" type="text" class="input" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+          <button type="button" id="btn-cancel-edit" class="btn-secondary">キャンセル</button>
+          <button type="submit" class="btn-primary">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2段階確認モーダル -->
+  <div id="confirm-modal" class="modal-backdrop center hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="confirm-title" style="color:var(--c-err)">確認</h3>
+        <button type="button" id="btn-confirm-x" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-msg" style="margin:0 0 16px;font-size:13px;color:var(--text-muted);line-height:1.6"></p>
+        <div style="display:flex;gap:10px">
+          <button type="button" id="btn-confirm-cancel" class="btn-secondary" style="flex:1">キャンセル</button>
+          <button type="button" id="btn-confirm-ok" class="btn-danger" style="flex:1">実行する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 定数 & ストレージキー
+      // ============================================================
+      const KEY_CATALOG = 'emt_portal_catalog_v2';
+      const KEY_RECENT = 'emt_portal_recent_v2';
+      const KEY_THEME = 'emt_portal_theme_v2';
+
+      const A_GROUPS = [
+        { key: 'all', label: '全14分冊' },
+        { key: 'basic', label: '基礎・専門基礎' },
+        { key: 'pre', label: '病院前・観察・処置' },
+        { key: 'path', label: '病態生理' },
+        { key: 'symp', label: '症候学' },
+        { key: 'dis', label: '疾病救急' },
+        { key: 'trau', label: '外傷・中毒・環境' },
+      ];
+
+      const CAT_META = {
+        A: {
+          view: 'a', code: 'A', name: 'A問題', badge: '一般問題・1点',
+          color: 'var(--c-a)', bg: 'var(--c-a-bg)',
+          rounds: '国試第40〜49回', totalLabel: '1,168問', volsLabel: '全14分冊',
+          goalLabel: 'A+D 合計 60%以上',
+        },
+        B: {
+          view: 'b', code: 'B', name: 'B問題', badge: '必修一般・1点',
+          color: 'var(--c-b)', bg: 'var(--c-b-bg)',
+          rounds: '国試第40〜49回', totalLabel: '287問', volsLabel: '全2分冊',
+          goalLabel: 'B+C 合計 80%絶対基準',
+        },
+        C: {
+          view: 'c', code: 'C', name: 'C問題', badge: '必修状況・2.5点',
+          color: 'var(--c-c)', bg: 'var(--c-c-bg)',
+          rounds: '国試第45〜49回', totalLabel: '50問', volsLabel: '1冊（各回10問）',
+          goalLabel: 'B+C 合計 80%絶対基準',
+        },
+        D: {
+          view: 'd', code: 'D', name: 'D問題', badge: '一般状況・2.5点',
+          color: 'var(--c-d)', bg: 'var(--c-d-bg)',
+          rounds: '国試第45〜49回', totalLabel: '200問', volsLabel: '全4分冊（48/49分割済）',
+          goalLabel: 'A+D 合計 60%以上',
+        },
+        CD: {
+          view: 'cd', code: 'CD', name: '第40〜44回 C・D', badge: '状況設定1〜8',
+          color: 'var(--c-cd)', bg: 'var(--c-cd-bg)',
+          rounds: '国試第40〜44回', totalLabel: '250問', volsLabel: '全3分冊',
+          goalLabel: '分野別 状況設定演習',
+        },
+        E1: {
+          view: 'elsta', code: '①', name: 'エルスタ特別問題集', badge: '特別対策①〜⑤',
+          color: 'var(--c-el)', bg: 'var(--c-el-bg)',
+          rounds: '第Ⅰ編〜第Ⅲ編', totalLabel: '2,665問', volsLabel: '①収録中 / ②〜⑤予定',
+          goalLabel: '弱点分野の徹底演習',
+        },
+      };
+
+      // ============================================================
+      // 正確なデフォルト分冊カタログ（厳守）
+      // ============================================================
+      const DEFAULT_CATALOG = [
+        // A問題 (14分冊・公式計1,168問)
+        { uid: 'A-1', series: 'A', vol: 1, group: 'basic', title: '分冊1（問1〜104）', file: 'emt_exam_guide.html', count: 104, figures: 0, status: 'ready', desc: '第1編 基礎・第2編 第1章前半（神経・呼吸・循環）', match: { t: 'range', p: 'A', min: 1, max: 104 } },
+        { uid: 'A-2', series: 'A', vol: 2, group: 'basic', title: '分冊2（問105〜202）', file: 'emt_exam_vol2_q105_202.html', count: 98, figures: 0, status: 'ready', desc: '第2編 第1章後半〜第3章（消化・泌尿・内分泌・血液・筋骨・病態・薬物検査）', match: { t: 'range', p: 'A', min: 105, max: 202 } },
+        { uid: 'A-3', series: 'A', vol: 3, group: 'pre', title: '分冊3（問203〜267）', file: 'emt_exam_vol3_q203_267.html', count: 65, figures: 1, status: 'ready', desc: '第3編 第1章（救急医療体制・災害・活動・法令・安全・感染・ストレス）', match: { t: 'range', p: 'A', min: 203, max: 267 } },
+        { uid: 'A-4', series: 'A', vol: 4, group: 'pre', title: '分冊4（問268〜355）', file: 'emt_exam_vol4_q268_355.html', count: 88, figures: 0, status: 'ready', desc: '第3編 第2章 前半（観察総論・全身・局所・神経所見・緊急度・資器材）', match: { t: 'range', p: 'A', min: 268, max: 355 } },
+        { uid: 'A-5', series: 'A', vol: 5, group: 'pre', title: '分冊5（問356〜425）', file: 'emt_exam_vol5_q356_425.html', count: 70, figures: 0, status: 'ready', desc: '第3編 第2章 後半（救急救命処置・蘇生法・在宅・搬送）', match: { t: 'range', p: 'A', min: 356, max: 425 } },
+        { uid: 'A-6', series: 'A', vol: 6, group: 'path', title: '分冊6（問426〜509）', file: 'emt_exam_ch3_pathophysiology.html', count: 84, figures: 0, status: 'ready', desc: '第3編 第3章（救急病態生理学：呼吸不全・心不全・ショック・重症脳・心停止）', match: { t: 'range', p: 'A', min: 426, max: 509 } },
+        { uid: 'A-7', series: 'A', vol: 7, group: 'symp', title: '分冊7（問510〜588）', file: 'emt_exam_vol7_q510_588.html', count: 79, figures: 0, status: 'ready', desc: '第3編 第4章 前半（救急症候学）', match: { t: 'range', p: 'A', min: 510, max: 588 } },
+        { uid: 'A-8', series: 'A', vol: 8, group: 'symp', title: '分冊8（問589〜662）', file: 'emt_exam_vol8_q589_662.html', count: 74, figures: 0, status: 'ready', desc: '第3編 第4章 後半（救急症候学）', match: { t: 'range', p: 'A', min: 589, max: 662 } },
+        { uid: 'A-9', series: 'A', vol: 9, group: 'dis', title: '分冊9（問663〜753）', file: 'emt_exam_vol9_q663_753.html', count: 91, figures: 0, status: 'ready', desc: '第3編 第5章 前半（疾病救急医学：神経・呼吸・循環等）', match: { t: 'range', p: 'A', min: 663, max: 753 } },
+        { uid: 'A-10', series: 'A', vol: 10, group: 'dis', title: '分冊10（問754〜838）', file: 'emt_exam_vol10_q754_838.html', count: 85, figures: 0, status: 'ready', desc: '第3編 第5章 中盤（疾病救急医学）', match: { t: 'range', p: 'A', min: 754, max: 838 } },
+        { uid: 'A-11', series: 'A', vol: 11, group: 'dis', title: '分冊11（問839〜931）', file: 'emt_exam_vol11_q839_931.html', count: 93, figures: 0, status: 'ready', desc: '第3編 第5章 後半（疾病救急医学：高齢者・精神等）', match: { t: 'range', p: 'A', min: 839, max: 931 } },
+        { uid: 'A-12', series: 'A', vol: 12, group: 'trau', title: '分冊12（問932〜1022）', file: 'emt_exam_vol12_q932_1022.html', count: 91, figures: 0, status: 'ready', desc: '第3編 第6章 前半（外傷救急医学：受傷機転・頭部・頸部・胸部等）', match: { t: 'range', p: 'A', min: 932, max: 1022 } },
+        { uid: 'A-13', series: 'A', vol: 13, group: 'trau', title: '分冊13（問1023〜1100）', file: 'emt_exam_vol13_q1023_1100.html', count: 78, figures: 0, status: 'ready', desc: '第3編 第6章 後半（外傷救急医学：小児・高齢・妊婦・熱傷・化学等）', match: { t: 'range', p: 'A', min: 1023, max: 1100 } },
+        { uid: 'A-14', series: 'A', vol: 14, group: 'trau', title: '分冊14（問1101〜1169）', file: 'emt_exam_vol14_q1101_1169.html', count: 68, figures: 0, status: 'ready', desc: '第3編 第7章（急性中毒学・環境障害・放射線）※公式1,168問調整', match: { t: 'range', p: 'A', min: 1101, max: 1169 } },
+
+        // B問題 (2分冊・287問)
+        { uid: 'B-1', series: 'B', vol: 1, title: '分冊1（問1〜144）', file: 'emt_exam_b_vol1_q1_144.html', count: 144, figures: 0, status: 'ready', desc: '第1編〜第3編 第2章前半（基礎・専門基礎・病院前・観察・処置）', match: { t: 'range', p: 'B', min: 1, max: 144 } },
+        { uid: 'B-2', series: 'B', vol: 2, title: '分冊2（問145〜287）', file: 'emt_exam_b_vol2_q145_287.html', count: 143, figures: 0, status: 'ready', desc: '第3編 第2章後半〜第7章（処置・蘇生・病態・症候・疾病・外傷・中毒環境）', match: { t: 'range', p: 'B', min: 145, max: 287 } },
+
+        // C問題 (1冊・50問)
+        { uid: 'C-45-49', series: 'C', vol: 1, title: '第45〜49回 C問題（各10問×5回）', file: 'emt_exam_c_45_49.html', count: 50, figures: 0, status: 'ready', desc: '必修・状況設定問題（第45回〜第49回 全50問）', match: { t: 'regex', re: '^C-?(?:45|46|47|48|49)-\\d+$' } },
+
+        // D問題 (4分冊・200問)
+        { uid: 'D-45-46', series: 'D', vol: 1, title: '第45〜46回 D問題（各40問×2回）', file: 'emt_exam_d_45_46.html', count: 80, figures: 0, status: 'ready', desc: '第45回 D問題（40問）・第46回 D問題（40問）', match: { t: 'regex', re: '^D-?(?:45|46)-\\d+$' } },
+        { uid: 'D-47', series: 'D', vol: 2, title: '第47回 D問題（全40問）', file: 'emt_exam_d_47.html', count: 40, figures: 0, status: 'ready', desc: '第47回 D問題 一般・状況設定', match: { t: 'regex', re: '^D-?47-\\d+$' } },
+        { uid: 'D-48', series: 'D', vol: 3, title: '第48回 D問題（2分冊化軽量版）', file: 'emt_exam_d_48.html', count: 40, figures: 14, status: 'ready', badge: '分割済・別冊14問', desc: '第48回 D問題（D-48-1〜40）｜25MB以下対策済', match: { t: 'regex', re: '^D-?48-\\d+$' } },
+        { uid: 'D-49', series: 'D', vol: 4, title: '第49回 D問題（2分冊化軽量版）', file: 'emt_exam_d_49.html', count: 40, figures: 15, status: 'ready', badge: '分割済・別冊15問', desc: '第49回 D問題（D-49-1〜40）｜25MB以下対策済', match: { t: 'regex', re: '^D-?49-\\d+$' } },
+
+        // CD40-44 (3分冊・250問)
+        { uid: 'CD-1', series: 'CD', vol: 1, title: '分冊1：状況設定問題1〜4', file: 'emt_exam_cd_40_44_vol1.html', count: 90, figures: 0, status: 'ready', desc: '第40〜44回 状況設定1〜4（分野別まとめ）', match: { t: 'regex', re: '^CD-?[1-4]-\\d+$|^CD-?(?:40|41|42|43|44)-?[1-4]-' } },
+        { uid: 'CD-2', series: 'CD', vol: 2, title: '分冊2：状況設定問題5〜6', file: 'emt_exam_cd_40_44_vol2.html', count: 88, figures: 0, status: 'ready', desc: '第40〜44回 状況設定5〜6（分野別まとめ）', match: { t: 'regex', re: '^CD-?[5-6]-\\d+$|^CD-?(?:40|41|42|43|44)-?[5-6]-' } },
+        { uid: 'CD-3', series: 'CD', vol: 3, title: '分冊3：状況設定問題7〜8', file: 'emt_exam_cd_40_44_vol3.html', count: 72, figures: 0, status: 'ready', desc: '第40〜44回 状況設定7〜8（分野別まとめ）', match: { t: 'regex', re: '^CD-?[7-8]-\\d+$|^CD-?(?:40|41|42|43|44)-?[7-8]-' } },
+
+        // エルスタ特別問題集①〜⑤ (全2,665問)
+        { uid: 'E1-1', series: 'E1', vol: 1, title: '① 分冊1（問1〜90）', file: 'emt_exam_elsta1_vol1_q1_90.html', count: 90, figures: 0, status: 'ready', desc: '第Ⅰ編 基礎分野（生命倫理・保健医療・社会保障）', match: { t: 'range', p: 'E1', min: 1, max: 90 } },
+        { uid: 'E1-2', series: 'E1', vol: 2, title: '① 分冊2（問91〜177）', file: 'emt_exam_elsta1_vol2_q91_177.html', count: 87, figures: 0, status: 'ready', desc: '第Ⅱ編 第1章 前半（人体構成・体表・神経）', match: { t: 'range', p: 'E1', min: 91, max: 177 } },
+        { uid: 'E1-3', series: 'E1', vol: 3, title: '① 分冊3（問178〜264）', file: 'emt_exam_elsta1_vol3_q178_264.html', count: 87, figures: 7, status: 'ready', desc: '第Ⅱ編 第1章 中盤（感覚・呼吸・循環・消化）', match: { t: 'range', p: 'E1', min: 178, max: 264 } },
+        { uid: 'E1-4', series: 'E1', vol: 4, title: '① 分冊4（問265〜366）', file: 'emt_exam_elsta1_vol4_q265_366.html', count: 102, figures: 8, status: 'ready', desc: '第Ⅱ編 第1章 後半（泌尿・生殖・内分泌・血液免疫・筋骨・皮膚・生命維持）', match: { t: 'range', p: 'E1', min: 265, max: 366 } },
+        { uid: 'E1-5', series: 'E1', vol: 5, title: '① 分冊5（問367〜478）', file: 'emt_exam_elsta1_vol5_q367_478.html', count: 112, figures: 2, status: 'ready', desc: '第Ⅱ編 第2章（疾病の成り立ちと回復の過程）', match: { t: 'range', p: 'E1', min: 367, max: 478 } },
+        { uid: 'E1-6', series: 'E1', vol: 6, title: '① 分冊6（問479〜514）', file: 'emt_exam_elsta1_vol6_q479_514.html', count: 36, figures: 0, status: 'planned', desc: '第Ⅱ編 第3章（薬物と検査の基礎知識）', match: { t: 'range', p: 'E1', min: 479, max: 514 } },
+        { uid: 'E2', series: 'E1', vol: 7, title: '② 第Ⅲ編 第1章〜第2章', file: 'emt_exam_elsta2.html', count: 804, figures: 0, status: 'planned', desc: '病院前医療概論・救急救命処置概論（予定枠）' },
+        { uid: 'E3', series: 'E1', vol: 8, title: '③ 第Ⅲ編 第3章〜第4章', file: 'emt_exam_elsta3.html', count: 414, figures: 0, status: 'planned', desc: '救急病態生理学・救急症候学（予定枠）' },
+        { uid: 'E4', series: 'E1', vol: 9, title: '④ 第Ⅲ編 第5章', file: 'emt_exam_elsta4.html', count: 480, figures: 0, status: 'planned', desc: '疾病救急医学（予定枠）' },
+        { uid: 'E5', series: 'E1', vol: 10, title: '⑤ 第Ⅲ編 第6章〜第7章', file: 'emt_exam_elsta5.html', count: 453, figures: 0, status: 'planned', desc: '外傷救急医学・急性中毒学・環境障害（予定枠）' },
+      ];
+
+      // ============================================================
+      // アプリ状態
+      // ============================================================
+      let catalog = [];
+      let history = {}; // uid -> { answered, correct, incorrect, checked, incIds:[], chkIds:[] }
+      let lastActivity = null; // { uid, id, updatedAt }
+      let idbImageTotal = 0;
+      let fileDiag = {}; // file -> { state:'ok'|'warn'|'over'|'404'|'local', mb:number }
+
+      const state = {
+        view: 'home',
+        aGroup: 'all',
+        sort: 'default', // default | unanswered | lowAcc | checked | figure
+      };
+
+      let pendingConfirm = null;
+
+      // ============================================================
+      // ヘルパー関数（XSS対策含む）
+      // ============================================================
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[c]));
+
+      let toastTimer = null;
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        clearTimeout(toastTimer);
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
+      // インラインSVG円形進捗リング
+      function renderRing(pct, color, size = 62, stroke = 6) {
+        const r = (size - stroke) / 2;
+        const c = 2 * Math.PI * r;
+        const safePct = Math.max(0, Math.min(100, pct || 0));
+        const offset = c * (1 - safePct / 100);
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex-shrink:0" aria-label="進捗 ${safePct}%">
+            <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--bg)" stroke-width="${stroke}" />
+            <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}"
+              stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"
+              transform="rotate(-90 ${size/2} ${size/2})" />
+            <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle"
+              fill="var(--text)" font-size="${Math.round(size * 0.22)}" font-weight="800">${safePct}%</text>
+          </svg>
+        `;
+      }
+
+      // ============================================================
+      // カタログ & 最近開いた履歴
+      // ============================================================
+      function loadCatalog() {
+        try {
+          const raw = localStorage.getItem(KEY_CATALOG);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              catalog = parsed;
+              return;
+            }
+          }
+        } catch (_) {}
+        catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+      }
+      function saveCatalog() {
+        try { localStorage.setItem(KEY_CATALOG, JSON.stringify(catalog)); } catch (_) {}
+      }
+
+      function getRecent() {
+        try {
+          const r = JSON.parse(localStorage.getItem(KEY_RECENT) || '[]');
+          return Array.isArray(r) ? r : [];
+        } catch (_) { return []; }
+      }
+      function pushRecent(vol) {
+        try {
+          const list = getRecent().filter((x) => x.uid !== vol.uid);
+          list.unshift({ uid: vol.uid, title: vol.title, file: vol.file, series: vol.series, ts: Date.now() });
+          localStorage.setItem(KEY_RECENT, JSON.stringify(list.slice(0, 6)));
+        } catch (_) {}
+      }
+
+      // ============================================================
+      // 堅牢な localStorage / IndexedDB 集計エンジン
+      // ============================================================
+      function matchVolume(v, qid, sourceKey) {
+        const m = v.match;
+        if (!m) return false;
+        const id = String(qid);
+        if (m.t === 'regex') return new RegExp(m.re).test(id);
+        if (m.t === 'range') {
+          const pm = id.match(/^([A-Z0-9]+)-(\d+)$/i);
+          if (pm) {
+            const p = pm[1].toUpperCase();
+            const n = Number(pm[2]);
+            return p === m.p && n >= m.min && n <= m.max;
+          }
+          if (/^\d+$/.test(id)) {
+            const n = Number(id);
+            if (n < m.min || n > m.max) return false;
+            if (m.p === 'B') return sourceKey.includes('_b_');
+            if (m.p === 'E1') return sourceKey.includes('elsta1');
+            if (m.p === 'A') return !sourceKey.includes('_b_') && !sourceKey.includes('_c_') && !sourceKey.includes('_d_') && !sourceKey.includes('elsta');
+          }
+        }
+        return false;
+      }
+
+      function scanHistory() {
+        history = {};
+        catalog.forEach((v) => {
+          history[v.uid] = { answered: 0, correct: 0, incorrect: 0, checked: 0, incIds: [], chkIds: [] };
+        });
+        lastActivity = null;
+
+        let keys = [];
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('emt_exam_') && !k.startsWith('emt_portal_')) keys.push(k);
+          }
+        } catch (_) { return; }
+
+        const seenAns = new Set();
+        const seenChk = new Set();
+
+        for (const key of keys) {
+          let data;
+          try { data = JSON.parse(localStorage.getItem(key)); } catch (_) { continue; }
+          if (!data || typeof data !== 'object') continue;
+
+          const lastCand = data.lastId || data.lastQuestionId;
+          if (lastCand) {
+            const owner = catalog.find((v) => matchVolume(v, lastCand, key));
+            const ts = Number(data.updatedAt) || 1;
+            if (owner && (!lastActivity || ts >= lastActivity.updatedAt)) {
+              lastActivity = { uid: owner.uid, id: String(lastCand), updatedAt: ts };
+            }
+          }
+
+          // answers / answered / results / history のスキーマ揺れ吸収
+          const ansMap = data.answers || data.answered || data.history || {};
+          const resMap = data.results || {};
+          if (ansMap && typeof ansMap === 'object') {
+            for (const [qid, val] of Object.entries(ansMap)) {
+              if (val == null) continue;
+              const owner = catalog.find((v) => matchVolume(v, qid, key));
+              if (!owner) continue;
+              const dk = `${owner.uid}::${qid}`;
+              if (seenAns.has(dk)) continue;
+
+              let ok = null;
+              if (typeof val === 'boolean') ok = val;
+              else if (typeof val === 'object' && !Array.isArray(val)) {
+                if (typeof val.isCorrect === 'boolean') ok = val.isCorrect;
+                else if (typeof val.correct === 'boolean') ok = val.correct;
+                if (val.updatedAt && (!lastActivity || val.updatedAt > lastActivity.updatedAt)) {
+                  lastActivity = { uid: owner.uid, id: String(qid), updatedAt: val.updatedAt };
+                }
+              }
+              if (ok === null && typeof resMap[qid] === 'boolean') ok = resMap[qid];
+              if (ok !== null) {
+                seenAns.add(dk);
+                const h = history[owner.uid];
+                h.answered++;
+                if (ok) h.correct++;
+                else { h.incorrect++; h.incIds.push(String(qid)); }
+              }
+            }
+          }
+
+          // checks / checked / bookmarks / starred
+          const chkSrc = data.checked || data.checks || data.bookmarks || data.starred;
+          const chkList = Array.isArray(chkSrc)
+            ? chkSrc
+            : (chkSrc && typeof chkSrc === 'object' ? Object.keys(chkSrc).filter((k) => chkSrc[k]) : []);
+          for (const qid of chkList) {
+            const owner = catalog.find((v) => matchVolume(v, qid, key));
+            if (!owner) continue;
+            const dk = `${owner.uid}::${qid}`;
+            if (seenChk.has(dk)) continue;
+            seenChk.add(dk);
+            const h = history[owner.uid];
+            h.checked++;
+            h.chkIds.push(String(qid));
+          }
+        }
+      }
+
+      function seriesStats(seriesKey) {
+        const vols = catalog.filter((v) => v.series === seriesKey && v.status !== 'planned');
+        let total = 0, answered = 0, correct = 0, incorrect = 0, checked = 0, figs = 0;
+        catalog.filter((v) => v.series === seriesKey).forEach((v) => {
+          if (seriesKey === 'E1' && v.status === 'planned') return;
+          total += Number(v.count) || 0;
+          figs += Number(v.figures) || 0;
+        });
+        vols.forEach((v) => {
+          const h = history[v.uid] || { answered: 0, correct: 0, incorrect: 0, checked: 0 };
+          answered += h.answered;
+          correct += h.correct;
+          incorrect += h.incorrect;
+          checked += h.checked;
+        });
+        const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+        const acc = answered > 0 ? Math.round((correct / answered) * 100) : null;
+        return { total, answered, correct, incorrect, checked, figs, pct, acc };
+      }
+
+      // IndexedDB 読み取り専用カウント（空のDBは作らない）
+      async function scanIndexedDbCount() {
+        idbImageTotal = 0;
+        try {
+          if (!('indexedDB' in window) || typeof indexedDB.databases !== 'function') return;
+          const dbs = await indexedDB.databases();
+          const targets = dbs.map((d) => d.name).filter((n) => n && n.endsWith('_media_db'));
+          for (const name of targets) {
+            await new Promise((resolve) => {
+              const req = indexedDB.open(name);
+              req.onsuccess = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains('images')) { db.close(); return resolve(); }
+                try {
+                  const tx = db.transaction('images', 'readonly');
+                  const cReq = tx.objectStore('images').count();
+                  cReq.onsuccess = () => { idbImageTotal += cReq.result || 0; db.close(); resolve(); };
+                  cReq.onerror = () => { db.close(); resolve(); };
+                } catch (_) { db.close(); resolve(); }
+              };
+              req.onerror = () => resolve();
+            });
+          }
+          if (state.view === 'home') render();
+        } catch (_) {}
+      }
+
+      // ============================================================
+      // 描画: ホーム（巨大なA・B・C・D選択ランチャー）
+      // ============================================================
+      function renderHome() {
+        const sA = seriesStats('A');
+        const sB = seriesStats('B');
+        const sC = seriesStats('C');
+        const sD = seriesStats('D');
+        const sCD = seriesStats('CD');
+        const sE1 = seriesStats('E1');
+
+        const kTotal = sA.total + sB.total + sC.total + sD.total + sCD.total;
+        const kAns = sA.answered + sB.answered + sC.answered + sD.answered + sCD.answered;
+        const kCor = sA.correct + sB.correct + sC.correct + sD.correct + sCD.correct;
+        const kChk = sA.checked + sB.checked + sC.checked + sD.checked + sCD.checked;
+        const kPct = kTotal > 0 ? Math.round((kAns / kTotal) * 100) : 0;
+        const kAcc = kAns > 0 ? Math.round((kCor / kAns) * 100) : null;
+
+        // 必修系（B+C）推定得点率（一般1点 / 状況2.5点）
+        const reqMax = sB.answered * 1 + sC.answered * 2.5;
+        const reqScore = sB.correct * 1 + sC.correct * 2.5;
+        const reqPct = reqMax > 0 ? Math.round((reqScore / reqMax) * 100) : null;
+
+        // 一般系（A+D）推定得点率
+        const genMax = sA.answered * 1 + sD.answered * 2.5;
+        const genScore = sA.correct * 1 + sD.correct * 2.5;
+        const genPct = genMax > 0 ? Math.round((genScore / genMax) * 100) : null;
+
+        let resumeHtml = '';
+        if (lastActivity) {
+          const rv = catalog.find((v) => v.uid === lastActivity.uid);
+          if (rv) {
+            resumeHtml = `
+              <a href="${esc(rv.file)}#card-${encodeURIComponent(lastActivity.id)}" class="resume-btn" data-recent-uid="${esc(rv.uid)}">
+                <div style="min-width:0">
+                  <div style="font-size:11px;color:var(--c-a)">▶ 前回の続きから再開</div>
+                  <div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(rv.title)}（${esc(lastActivity.id)}）</div>
+                </div>
+                <span class="r-cta">開く →</span>
+              </a>
+            `;
+          }
+        }
+
+        const bigCard = (key, st) => {
+          const m = CAT_META[key];
+          return `
+            <button type="button" class="big-card" data-nav="${m.view}" style="--accent:${m.color};--accent-bg:${m.bg}">
+              <div class="big-card-top">
+                <div class="big-emblem-wrap">
+                  <div class="big-emblem" aria-hidden="true">${m.code}</div>
+                  <div class="big-titles">
+                    <h3>${m.name}</h3>
+                    <span class="type-badge">${m.badge}</span>
+                  </div>
+                </div>
+                ${renderRing(st.pct, m.color, 64, 6)}
+              </div>
+              <div class="big-meta">
+                <span class="meta-pill">${m.rounds}</span>
+                <span class="meta-pill"><strong>${m.totalLabel}</strong>（${m.volsLabel}）</span>
+                <span class="meta-pill">目安：<strong>${m.goalLabel}</strong></span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px">
+                <div class="big-stats-row">
+                  <span>回答 <strong>${st.answered}</strong> / ${st.total}</span>
+                  <span>正答率 <strong style="color:${m.color}">${st.acc !== null ? st.acc + '%' : '—'}</strong></span>
+                  <span>★ <strong>${st.checked}</strong></span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${st.pct}%;background:${m.color}"></div></div>
+              </div>
+              <div class="big-action">${m.name}を選ぶ →</div>
+            </button>
+          `;
+        };
+
+        const recent = getRecent();
+        const recentHtml = recent.length > 0 ? `
+          <div class="section-head">
+            <h2>🕒 最近開いた分冊</h2>
+            <p>直近${recent.length}件のショートカット</p>
+          </div>
+          <div class="recent-grid">
+            ${recent.map((r) => {
+              const m = CAT_META[r.series] || CAT_META.A;
+              return `
+                <a href="${esc(r.file)}" class="recent-chip" data-recent-uid="${esc(r.uid)}">
+                  <div style="min-width:0">
+                    <span style="color:${m.color};font-weight:900;margin-right:6px">${m.code}</span>
+                    <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.title)}</strong>
+                  </div>
+                  <span style="color:var(--text-dim);flex-shrink:0">→</span>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <!-- ライブ総合ダッシュボード -->
+          <section class="card" aria-label="総合進捗ダッシュボード">
+            <div class="kpi-strip">
+              <div class="kpi-box">
+                <div class="kpi-label"><span>国試A〜D 回答進捗</span><span style="color:var(--c-a)">${kPct}%</span></div>
+                <div class="kpi-val">${kAns.toLocaleString()}<span style="font-size:13px;color:var(--text-muted)"> / ${kTotal.toLocaleString()}</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${kPct}%;background:linear-gradient(90deg,var(--c-a),var(--c-b))"></div></div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label"><span>総合正答率</span><span>目安60%</span></div>
+                <div class="kpi-val" style="color:var(--c-b)">${kAcc !== null ? kAcc + '%' : '—%'}</div>
+                <div class="kpi-sub">正解 ${kCor.toLocaleString()}問（回答済ベース）</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label"><span>★ 要復習チェック</span><span>A〜D</span></div>
+                <div class="kpi-val" style="color:var(--c-d)">${kChk.toLocaleString()}<span style="font-size:13px;color:var(--text-muted)">問</span></div>
+                <div class="kpi-sub">検索モーダルから一覧表示</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label"><span>登録済み別冊画像</span><span>IDB</span></div>
+                <div class="kpi-val">${idbImageTotal.toLocaleString()}<span style="font-size:13px;color:var(--text-muted)">枚</span></div>
+                <div class="kpi-sub">読み取り専用自動集計</div>
+              </div>
+            </div>
+            ${resumeHtml ? `<div style="padding:0 14px 14px">${resumeHtml}</div>` : ''}
+          </section>
+
+          <!-- メイン 2×2 ビッグカード -->
+          <div class="section-head">
+            <h2>🎯 A・B・C・D 問題から選ぶ</h2>
+            <p>カードのタップで専用の一覧ビューへ切り替わります</p>
+          </div>
+          <div class="abcd-grid">
+            ${bigCard('A', sA)}
+            ${bigCard('B', sB)}
+            ${bigCard('C', sC)}
+            ${bigCard('D', sD)}
+          </div>
+
+          <!-- サブワイドカード -->
+          <div class="sub-grid">
+            <button type="button" class="wide-card" data-nav="cd" style="--accent:var(--c-cd);--accent-bg:var(--c-cd-bg)">
+              <div class="wide-card-head">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="padding:6px 10px;border-radius:10px;background:var(--c-cd-bg);color:var(--c-cd);font-weight:900;font-size:14px">CD</span>
+                  <div>
+                    <h3>第40〜44回 C・D問題（状況設定1〜8）</h3>
+                    <p>全250問・3分冊（分野別まとめ）</p>
+                  </div>
+                </div>
+                <span style="color:var(--c-cd);font-weight:900;font-size:18px">→</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${sCD.pct}%;background:var(--c-cd)"></div></div>
+              <div class="big-stats-row">
+                <span>回答 ${sCD.answered} / ${sCD.total} (${sCD.pct}%)</span>
+                <span>正答率 ${sCD.acc !== null ? sCD.acc + '%' : '—'}</span>
+              </div>
+            </button>
+
+            <button type="button" class="wide-card" data-nav="elsta" style="--accent:var(--c-el);--accent-bg:var(--c-el-bg)">
+              <div class="wide-card-head">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="padding:6px 10px;border-radius:10px;background:var(--c-el-bg);color:var(--c-el);font-weight:900;font-size:14px">特別</span>
+                  <div>
+                    <h3>エルスタ特別問題集 ①〜⑤</h3>
+                    <p>全2,665問（① 514問［分冊1〜5収録］／②〜⑤ 予定枠）</p>
+                  </div>
+                </div>
+                <span style="color:var(--c-el);font-weight:900;font-size:18px">→</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${sE1.pct}%;background:var(--c-el)"></div></div>
+              <div class="big-stats-row">
+                <span>① 回答 ${sE1.answered} / ${sE1.total} (${sE1.pct}%)</span>
+                <span>正答率 ${sE1.acc !== null ? sE1.acc + '%' : '—'}</span>
+              </div>
+            </button>
+          </div>
+
+          ${recentHtml}
+
+          <!-- 図解 & ライブ合格ライン判定メーター -->
+          <div class="section-head">
+            <h2>📊 試験のしくみ＆ライブ合格ライン判定</h2>
+            <p>配点と絶対基準（必修80%／一般60%）の早見表</p>
+          </div>
+          <div class="info-grid">
+            <div class="card panel-pad">
+              <h3 class="panel-title">A・B・C・D の違い＆配点早見図</h3>
+              <svg viewBox="0 0 520 190" width="100%" style="display:block" role="img" aria-label="A・B・C・D問題の配点と合格基準の図解">
+                <!-- 一般系 (A + D) -->
+                <rect x="6" y="10" width="248" height="170" rx="14" fill="var(--surface)" stroke="var(--border)" />
+                <text x="20" y="34" fill="var(--text)" font-size="13" font-weight="800">一般系（A + D）：60%目安</text>
+                <rect x="20" y="50" width="102" height="72" rx="10" fill="rgba(34,211,238,0.14)" stroke="#22d3ee" />
+                <text x="71" y="78" text-anchor="middle" fill="#22d3ee" font-size="22" font-weight="900">A</text>
+                <text x="71" y="98" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">一般問題</text>
+                <text x="71" y="113" text-anchor="middle" fill="var(--text-muted)" font-size="10">1問 = 1点</text>
+
+                <rect x="136" y="50" width="104" height="72" rx="10" fill="rgba(251,146,60,0.14)" stroke="#fb923c" />
+                <text x="188" y="78" text-anchor="middle" fill="#fb923c" font-size="22" font-weight="900">D</text>
+                <text x="188" y="98" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">一般状況</text>
+                <text x="188" y="113" text-anchor="middle" fill="var(--text-muted)" font-size="10">1問 = 2.5点</text>
+                <rect x="20" y="138" width="220" height="28" rx="8" fill="var(--bg)" />
+                <text x="130" y="156" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="700">状況設定は配点2.5倍！D問題が重要</text>
+
+                <!-- 必修系 (B + C) -->
+                <rect x="266" y="10" width="248" height="170" rx="14" fill="var(--surface)" stroke="var(--border)" />
+                <text x="280" y="34" fill="var(--text)" font-size="13" font-weight="800">必修系（B + C）：80%絶対基準</text>
+                <rect x="280" y="50" width="102" height="72" rx="10" fill="rgba(52,211,153,0.14)" stroke="#34d399" />
+                <text x="331" y="78" text-anchor="middle" fill="#34d399" font-size="22" font-weight="900">B</text>
+                <text x="331" y="98" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">必修一般</text>
+                <text x="331" y="113" text-anchor="middle" fill="var(--text-muted)" font-size="10">1問 = 1点</text>
+
+                <rect x="396" y="50" width="104" height="72" rx="10" fill="rgba(251,191,36,0.14)" stroke="#fbbf24" />
+                <text x="448" y="78" text-anchor="middle" fill="#fbbf24" font-size="22" font-weight="900">C</text>
+                <text x="448" y="98" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="700">必修状況</text>
+                <text x="448" y="113" text-anchor="middle" fill="var(--text-muted)" font-size="10">1問 = 2.5点</text>
+                <rect x="280" y="138" width="220" height="28" rx="8" fill="var(--bg)" />
+                <text x="390" y="156" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">必修80%未満は一発不合格のため最優先</text>
+              </svg>
+            </div>
+
+            <div class="card panel-pad">
+              <h3 class="panel-title">ライブ合格ライン判定メーター</h3>
+              <div class="meter-card">
+                <div class="meter-head">
+                  <span style="font-size:12px;font-weight:800;color:var(--c-b)">必修系（B+C）推定得点率</span>
+                  <span style="font-size:18px;font-weight:900">${reqPct !== null ? reqPct + '%' : '—%'}</span>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill" style="width:${reqPct || 0}%;background:${reqPct !== null && reqPct >= 80 ? 'var(--c-ok)' : 'var(--c-c)'}"></div>
+                  <div class="meter-target" style="left:80%" title="80%絶対基準"></div>
+                </div>
+                <div style="font-size:10px;color:var(--text-dim);margin-top:5px">白線：80%絶対基準（B+C回答済から算出）</div>
+              </div>
+
+              <div class="meter-card">
+                <div class="meter-head">
+                  <span style="font-size:12px;font-weight:800;color:var(--c-a)">一般系（A+D）推定得点率</span>
+                  <span style="font-size:18px;font-weight:900">${genPct !== null ? genPct + '%' : '—%'}</span>
+                </div>
+                <div class="meter-track">
+                  <div class="meter-fill" style="width:${genPct || 0}%;background:${genPct !== null && genPct >= 60 ? 'var(--c-a)' : 'var(--c-d)'}"></div>
+                  <div class="meter-target" style="left:60%" title="60%合格目安"></div>
+                </div>
+                <div style="font-size:10px;color:var(--text-dim);margin-top:5px">白線：60%目安（A+D回答済から算出）</div>
+              </div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:8px">※回答済み問題から配点換算した参考値です。</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // 描画: 各問題区分専用ビュー
+      // ============================================================
+      function renderCategoryView(seriesKey) {
+        const m = CAT_META[seriesKey];
+        const st = seriesStats(seriesKey);
+        let vols = catalog.filter((v) => v.series === seriesKey);
+
+        // A問題 分野タグ絞り込み
+        if (seriesKey === 'A' && state.aGroup !== 'all') {
+          vols = vols.filter((v) => v.group === state.aGroup);
+        }
+
+        // フィルタ
+        if (state.sort === 'checked') {
+          vols = vols.filter((v) => (history[v.uid]?.checked || 0) > 0);
+        } else if (state.sort === 'figure') {
+          vols = vols.filter((v) => (v.figures || 0) > 0);
+        }
+
+        // 並べ替え
+        const sorted = [...vols].sort((a, b) => {
+          const ha = history[a.uid] || { answered: 0, correct: 0, checked: 0 };
+          const hb = history[b.uid] || { answered: 0, correct: 0, checked: 0 };
+          if (state.sort === 'unanswered') return (b.count - hb.answered) - (a.count - ha.answered);
+          if (state.sort === 'lowAcc') {
+            const aa = ha.answered > 0 ? ha.correct / ha.answered : 99;
+            const ab = hb.answered > 0 ? hb.correct / hb.answered : 99;
+            return aa - ab;
+          }
+          return (a.vol || 99) - (b.vol || 99);
+        });
+
+        const aGroupBar = seriesKey === 'A' ? `
+          <div class="filter-row" style="margin-bottom:4px">
+            ${A_GROUPS.map((g) => `<button type="button" class="chip-btn ${state.aGroup === g.key ? 'active' : ''}" data-agroup="${g.key}" style="--accent:${m.color}">${g.label}</button>`).join('')}
+          </div>
+        ` : '';
+
+        const extraNotice = seriesKey === 'D' ? `
+          <div class="notice-box" style="border-color:rgba(251,146,60,0.4)">
+            <strong>💡 25MB上限対策（D問題2分冊化）：</strong>
+            旧 <code>emt_exam_d_48_49.html</code> を <code>emt_exam_d_48.html</code>（別冊14問）と <code>emt_exam_d_49.html</code>（別冊15問）に分割済みです。それぞれの「別冊画像」パネルから旧ファイルを選択するとJPEG圧縮して一括引継できます。
+          </div>
+        ` : (seriesKey === 'C' ? `
+          <div class="notice-box" style="border-color:rgba(251,191,36,0.4)">
+            <strong>第45〜49回 C問題 内訳：</strong>
+            ${[45,46,47,48,49].map((r) => `<span class="tag" style="margin-right:4px">第${r}回：10問</span>`).join('')}
+          </div>
+        ` : '');
+
+        const cardsHtml = sorted.length === 0
+          ? `<div class="card panel-pad" style="text-align:center;color:var(--text-muted)">条件に一致する分冊がありません。</div>`
+          : `<div class="vol-grid">${sorted.map((v) => {
+              const h = history[v.uid] || { answered: 0, correct: 0, incorrect: 0, checked: 0 };
+              const pct = v.count > 0 ? Math.round((h.answered / v.count) * 100) : 0;
+              const acc = h.answered > 0 ? Math.round((h.correct / h.answered) * 100) : null;
+              const d = fileDiag[v.file];
+              const dTag = d ? (d.state === 'ok' ? `<span class="tag ok">公開OK${d.mb ? ' ' + d.mb.toFixed(1) + 'MB' : ''}</span>` : d.state === 'warn' ? `<span class="tag warn">${d.mb.toFixed(1)}MB</span>` : d.state === 'over' ? `<span class="tag err">24MB超 ${d.mb.toFixed(1)}MB</span>` : `<span class="tag">${d.state}</span>`) : '';
+              return `
+                <article class="vol-card" style="--accent:${m.color};--accent-bg:${m.bg}">
+                  <div class="vol-head">
+                    <div class="vol-num-badge">${esc(v.vol ? String(v.vol) : m.code)}</div>
+                    <div style="min-width:0;flex:1">
+                      <h3 class="vol-title">${esc(v.title)}</h3>
+                      <p class="vol-desc">${esc(v.desc || '')}</p>
+                    </div>
+                  </div>
+                  <div class="vol-tags">
+                    <span class="tag">${v.count}問</span>
+                    ${v.figures > 0 ? `<span class="tag warn">🖼️ 別冊${v.figures}問</span>` : ''}
+                    ${v.badge ? `<span class="tag ok">${esc(v.badge)}</span>` : ''}
+                    ${v.status === 'planned' ? `<span class="tag">準備中</span>` : ''}
+                    ${dTag}
+                  </div>
+                  <div class="vol-file" title="${esc(v.file)}">${esc(v.file)}</div>
+                  ${v.status === 'planned' ? '' : `
+                    <div style="display:flex;flex-direction:column;gap:4px">
+                      <div class="big-stats-row">
+                        <span>回答 ${h.answered}/${v.count} (${pct}%)</span>
+                        <span>正答率 <strong style="color:${m.color}">${acc !== null ? acc + '%' : '—'}</strong></span>
+                        <span>★ ${h.checked}</span>
+                      </div>
+                      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${m.color}"></div></div>
+                    </div>
+                  `}
+                  ${v.status === 'planned'
+                    ? `<button type="button" class="vol-open-btn planned" data-nav="tools">準備中（管理タブで有効化可）</button>`
+                    : `<a href="${esc(v.file)}" class="vol-open-btn" data-recent-uid="${esc(v.uid)}">この分冊を開く →</a>`
+                  }
+                </article>
+              `;
+            }).join('')}</div>`;
+
+        return `
+          <section class="cat-banner" style="--accent:${m.color};--accent-bg:${m.bg}">
+            <div class="cat-banner-top">
+              <div class="big-emblem-wrap">
+                <div class="big-emblem">${m.code}</div>
+                <div>
+                  <h2 style="margin:0;font-size:22px;font-weight:900">${m.name}</h2>
+                  <div class="type-badge">${m.badge}</div>
+                  <div style="font-size:12px;color:var(--text-muted);margin-top:4px">${m.rounds}｜${m.totalLabel}｜${m.goalLabel}</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px">
+                ${renderRing(st.pct, m.color, 68, 7)}
+                <button type="button" class="icon-btn" data-nav="home">← トップへ</button>
+              </div>
+            </div>
+            <div class="cat-banner-stats">
+              <span class="meta-pill">正解 <strong style="color:var(--c-ok)">${st.correct}</strong></span>
+              <span class="meta-pill">不正解 <strong style="color:var(--c-err)">${st.incorrect}</strong></span>
+              <span class="meta-pill">未回答 <strong>${Math.max(0, st.total - st.answered)}</strong></span>
+              <span class="meta-pill">★チェック <strong style="color:var(--c-c)">${st.checked}</strong></span>
+              <span class="meta-pill">正答率 <strong style="color:${m.color}">${st.acc !== null ? st.acc + '%' : '—'}</strong></span>
+            </div>
+          </section>
+
+          ${extraNotice}
+          ${aGroupBar}
+
+          <div class="filter-row">
+            ${[
+              ['default', '原本順'],
+              ['unanswered', '未回答が多い順'],
+              ['lowAcc', '正答率が低い順'],
+              ['checked', '★チェックあり'],
+              ['figure', '別冊図あり'],
+            ].map(([k, lbl]) => `<button type="button" class="chip-btn ${state.sort === k ? 'active' : ''}" data-sort="${k}" style="--accent:${m.color}">${lbl}</button>`).join('')}
+          </div>
+
+          ${cardsHtml}
+        `;
+      }
+
+      // ============================================================
+      // 描画: 管理・ツールタブ（24MB診断・バックアップ・編集・リセット）
+      // ============================================================
+      function renderTools() {
+        const diagRows = Object.keys(fileDiag).length > 0
+          ? `<div class="diag-list">${catalog.filter((v) => v.status !== 'planned').map((v) => {
+              const d = fileDiag[v.file];
+              if (!d) return '';
+              const color = d.state === 'ok' ? 'var(--c-ok)' : d.state === 'warn' ? 'var(--c-warn)' : d.state === 'over' ? 'var(--c-err)' : 'var(--text-dim)';
+              const txt = d.state === 'ok' ? `OK${d.mb ? ' (' + d.mb.toFixed(2) + ' MB)' : ''}` : d.state === 'warn' ? `注意 (${d.mb.toFixed(2)} MB)` : d.state === 'over' ? `24MB超過 (${d.mb.toFixed(2)} MB)` : d.state === '404' ? '404 未配置' : 'ローカル確認不可';
+              return `<div class="diag-row"><code style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.file)}</code><strong style="color:${color};flex-shrink:0">${txt}</strong></div>`;
+            }).join('')}</div>`
+          : `<div style="font-size:12px;color:var(--text-dim)">まだ診断を実行していません。</div>`;
+
+        return `
+          <div class="section-head" style="margin-top:4px">
+            <h2>🛠️ 管理・ツール（24MB上限チェッカー＆保守）</h2>
+            <button type="button" class="icon-btn" data-nav="home">← トップへ</button>
+          </div>
+          <div class="tools-grid">
+            <!-- 公開ファイル診断 -->
+            <section class="card tool-card">
+              <h3>🌐 公開ファイル診断（HEADチェック）</h3>
+              <p style="margin:0;font-size:12px;color:var(--text-muted)">
+                全カタログHTMLの存在確認と容量（24MB上限比）をチェックします。${location.protocol === 'file:' ? '<strong style="color:var(--c-warn)">※現在 <code>file://</code> 環境のため、GitHub Pages公開後に実容量を取得できます。</strong>' : ''}
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" id="btn-run-diag" class="btn-primary">🔄 公開ファイル診断を実行</button>
+                <a href="html_image_compressor.html" class="btn-secondary">🗜️ 画像軽量化ツールを開く →</a>
+              </div>
+              ${diagRows}
+            </section>
+
+            <!-- ローカルHTML 24MBチェッカー -->
+            <section class="card tool-card">
+              <h3>📏 ローカルHTML 24MB上限・容量チェッカー</h3>
+              <p style="margin:0;font-size:12px;color:var(--text-muted)">端末内のHTMLファイルを複数選択し、実容量・PNG残存・重複DOM画像をブラウザ内のみで診断します。</p>
+              <label class="drop-zone" id="html-drop-zone">
+                <input id="html-check-input" type="file" accept=".html,.htm,text/html" multiple class="sr-only" />
+                <div style="font-size:13px;font-weight:800">📂 HTMLファイルをドロップ／タップして選択</div>
+                <div style="font-size:11px;color:var(--text-dim);margin-top:4px">外部送信なし・複数同時チェック可</div>
+              </label>
+              <div id="local-check-out" class="diag-list"></div>
+            </section>
+
+            <!-- JSONバックアップ / 復元 -->
+            <section class="card tool-card">
+              <h3>💾 学習履歴 JSONバックアップ／復元</h3>
+              <p style="margin:0;font-size:12px;color:var(--text-muted)">全 <code>emt_exam_*</code> localStorageキーを日時付きJSONで保存・復元します。</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button type="button" id="btn-export-json" class="btn-primary">📥 バックアップJSONを保存</button>
+                <label class="btn-secondary" style="cursor:pointer">
+                  📤 JSONから復元（マージ）
+                  <input id="import-json-merge" type="file" accept="application/json,.json" class="sr-only" />
+                </label>
+                <label class="btn-secondary" style="cursor:pointer">
+                  🔁 JSONから復元（上書き）
+                  <input id="import-json-overwrite" type="file" accept="application/json,.json" class="sr-only" />
+                </label>
+              </div>
+            </section>
+
+            <!-- カタログ編集 -->
+            <section class="card tool-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                <h3>📚 分冊カタログ管理</h3>
+                <div style="display:flex;gap:8px">
+                  <button type="button" id="btn-add-vol" class="btn-primary">＋ 新規分冊を追加</button>
+                  <button type="button" id="btn-reset-cat" class="btn-secondary">初期値に戻す</button>
+                </div>
+              </div>
+              <div class="diag-list">
+                ${catalog.map((v) => `
+                  <div class="diag-row">
+                    <div style="min-width:0;flex:1">
+                      <strong>[${esc(v.series)}] ${esc(v.title)}</strong>
+                      <div style="font-size:11px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.file)} ｜ ${v.count}問 ｜ ${v.status === 'planned' ? '準備中' : '公開中'}</div>
+                    </div>
+                    <button type="button" class="btn-secondary" data-edit-uid="${esc(v.uid)}">編集</button>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- 履歴リセット -->
+            <section class="card tool-card">
+              <h3 style="color:var(--c-err)">🗑️ 学習履歴リセット（2段階確認）</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <select id="reset-target" class="select" style="max-width:260px">
+                  <option value="A">A問題のみ</option>
+                  <option value="B">B問題のみ</option>
+                  <option value="C">C問題のみ</option>
+                  <option value="D">D問題のみ</option>
+                  <option value="CD">CD40-44のみ</option>
+                  <option value="E1">エルスタ①のみ</option>
+                  <option value="ALL">すべての学習履歴</option>
+                </select>
+                <button type="button" id="btn-do-reset" class="btn-danger">リセット実行</button>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // 描画オーケストレータ
+      // ============================================================
+      function updateNavActive() {
+        document.querySelectorAll('.q-tab, .b-nav-btn').forEach((el) => {
+          el.classList.toggle('active', el.dataset.view === state.view);
+        });
+      }
+
+      function render() {
+        scanHistory();
+        updateNavActive();
+        const main = document.getElementById('app-main');
+        if (state.view === 'home') main.innerHTML = renderHome();
+        else if (state.view === 'a') main.innerHTML = renderCategoryView('A');
+        else if (state.view === 'b') main.innerHTML = renderCategoryView('B');
+        else if (state.view === 'c') main.innerHTML = renderCategoryView('C');
+        else if (state.view === 'd') main.innerHTML = renderCategoryView('D');
+        else if (state.view === 'cd') main.innerHTML = renderCategoryView('CD');
+        else if (state.view === 'elsta') main.innerHTML = renderCategoryView('E1');
+        else if (state.view === 'tools') main.innerHTML = renderTools();
+        else main.innerHTML = renderHome();
+        bindMainEvents();
+      }
+
+      function navigate(view) {
+        state.view = view;
+        if (location.hash !== '#' + view) history.pushState ? window.history.pushState(null, '', '#' + view) : (location.hash = view);
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function bindMainEvents() {
+        document.querySelectorAll('[data-nav]').forEach((el) => {
+          el.addEventListener('click', () => navigate(el.dataset.nav));
+        });
+        document.querySelectorAll('[data-agroup]').forEach((el) => {
+          el.addEventListener('click', () => { state.aGroup = el.dataset.agroup; render(); });
+        });
+        document.querySelectorAll('[data-sort]').forEach((el) => {
+          el.addEventListener('click', () => { state.sort = el.dataset.sort; render(); });
+        });
+        document.querySelectorAll('[data-recent-uid]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const v = catalog.find((x) => x.uid === el.dataset.recentUid);
+            if (v) pushRecent(v);
+          });
+        });
+
+        // 管理タブ専用イベント
+        const runDiag = document.getElementById('btn-run-diag');
+        if (runDiag) runDiag.addEventListener('click', runFileDiagnostics);
+
+        const checkInput = document.getElementById('html-check-input');
+        const dropZone = document.getElementById('html-drop-zone');
+        if (checkInput) checkInput.addEventListener('change', (e) => checkLocalHtmlFiles(e.target.files));
+        if (dropZone) {
+          dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag'); });
+          dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+          dropZone.addEventListener('drop', (e) => {
+            e.preventDefault(); dropZone.classList.remove('drag');
+            checkLocalHtmlFiles(e.dataTransfer.files);
+          });
+        }
+
+        const expBtn = document.getElementById('btn-export-json');
+        if (expBtn) expBtn.addEventListener('click', exportBackupJson);
+        const impM = document.getElementById('import-json-merge');
+        if (impM) impM.addEventListener('change', (e) => importBackupJson(e.target.files[0], false));
+        const impO = document.getElementById('import-json-overwrite');
+        if (impO) impO.addEventListener('change', (e) => importBackupJson(e.target.files[0], true));
+
+        const addBtn = document.getElementById('btn-add-vol');
+        if (addBtn) addBtn.addEventListener('click', () => openEditModal(null));
+        const rstCat = document.getElementById('btn-reset-cat');
+        if (rstCat) rstCat.addEventListener('click', () => openConfirm('カタログ初期化', '編集・追加した分冊カタログを初期状態に戻しますか？（学習履歴は消えません）', () => {
+          localStorage.removeItem(KEY_CATALOG); loadCatalog(); render(); toast('カタログを初期値に戻しました');
+        }));
+        document.querySelectorAll('[data-edit-uid]').forEach((b) => {
+          b.addEventListener('click', () => openEditModal(b.dataset.editUid));
+        });
+        const doRst = document.getElementById('btn-do-reset');
+        if (doRst) doRst.addEventListener('click', () => {
+          const t = document.getElementById('reset-target').value;
+          openConfirm('履歴リセット確認', `選択した区分（${t}）の学習履歴を削除します。よろしいですか？`, () => executeReset(t));
+        });
+      }
+
+      // ============================================================
+      // 公開ファイル診断 & ローカルHTML 24MBチェッカー
+      // ============================================================
+      async function runFileDiagnostics() {
+        fileDiag = {};
+        if (location.protocol === 'file:') {
+          catalog.filter((v) => v.status !== 'planned').forEach((v) => { fileDiag[v.file] = { state: 'local', mb: 0 }; });
+          render();
+          toast('ローカル直開き(file://)のため実容量取得は公開後に行われます');
+          return;
+        }
+        toast('公開ファイルを診断中...');
+        await Promise.all(catalog.filter((v) => v.status !== 'planned').map(async (v) => {
+          try {
+            const res = await fetch(v.file, { method: 'HEAD' });
+            if (!res.ok) { fileDiag[v.file] = { state: '404', mb: 0 }; return; }
+            const len = Number(res.headers.get('content-length') || 0);
+            const mb = len / (1024 * 1024);
+            fileDiag[v.file] = { state: mb > 25 ? 'over' : mb > 24 ? 'warn' : 'ok', mb };
+          } catch (_) {
+            fileDiag[v.file] = { state: '404', mb: 0 };
+          }
+        }));
+        render();
+        toast('公開ファイル診断が完了しました');
+      }
+
+      async function checkLocalHtmlFiles(fileList) {
+        const out = document.getElementById('local-check-out');
+        if (!out) return;
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+        out.innerHTML = '';
+        for (const f of files) {
+          const mb = f.size / (1024 * 1024);
+          const pct = Math.min(100, Math.round((mb / 25) * 100));
+          const barCol = mb > 25 ? 'var(--c-err)' : mb > 24 ? 'var(--c-warn)' : 'var(--c-ok)';
+          let extra = '';
+          try {
+            const txt = await f.text();
+            const imgs = txt.match(/data:image\/(?:png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+/g) || [];
+            const pngCnt = imgs.filter((s) => s.startsWith('data:image/png')).length;
+            const uniq = new Set(imgs).size;
+            extra = `画像: ${uniq}枚（PNG: ${pngCnt}枚）｜ 重複DOM: ${imgs.length > uniq ? '疑いあり' : 'なし'}`;
+          } catch (_) {}
+          const row = document.createElement('div');
+          row.className = 'diag-row';
+          row.style.flexDirection = 'column';
+          row.style.alignItems = 'stretch';
+          row.innerHTML = `
+            <div style="display:flex;justify-content:space-between;gap:8px">
+              <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</strong>
+              <strong style="color:${barCol};flex-shrink:0">${mb.toFixed(2)} MB / 24MB目安</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${barCol}"></div></div>
+            <div style="font-size:11px;color:var(--text-muted)">${esc(extra)}</div>
+          `;
+          out.appendChild(row);
+        }
+      }
+
+      // ============================================================
+      // JSONバックアップ / 復元 / リセット
+      // ============================================================
+      function exportBackupJson() {
+        const data = {};
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('emt_exam_')) data[k] = localStorage.getItem(k);
+          }
+        } catch (_) {}
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `emt_exam_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        toast('バックアップJSONを保存しました');
+      }
+
+      async function importBackupJson(file, overwrite) {
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const map = parsed.data || parsed;
+          if (overwrite) {
+            const rm = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k && k.startsWith('emt_exam_')) rm.push(k);
+            }
+            rm.forEach((k) => localStorage.removeItem(k));
+          }
+          let n = 0;
+          Object.entries(map).forEach(([k, v]) => {
+            if (k.startsWith('emt_exam_') && typeof v === 'string') { localStorage.setItem(k, v); n++; }
+          });
+          render();
+          toast(`${overwrite ? '上書き' : 'マージ'}復元完了（${n}件）`);
+        } catch (_) {
+          toast('JSONの読み込みに失敗しました');
+        }
+      }
+
+      function executeReset(target) {
+        if (target === 'ALL') {
+          const rm = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('emt_exam_')) rm.push(k);
+          }
+          rm.forEach((k) => localStorage.removeItem(k));
+        } else if (target === 'A') {
+          ['emt_exam_state_v1','emt_exam_a_state_v1','emt_exam_guide_state_v1'].forEach((k) => localStorage.removeItem(k));
+        } else if (target === 'B') localStorage.removeItem('emt_exam_b_state_v1');
+        else if (target === 'C') localStorage.removeItem('emt_exam_c_state_v1');
+        else if (target === 'D') localStorage.removeItem('emt_exam_d_state_v1');
+        else if (target === 'CD') localStorage.removeItem('emt_exam_cd_state_v1');
+        else if (target === 'E1') localStorage.removeItem('emt_exam_elsta1_state_v1');
+        render();
+        toast(`${target} の履歴をリセットしました`);
+      }
+
+      // ============================================================
+      // 検索・問題番号ダイレクトジャンプ & 要復習モーダル
+      // ============================================================
+      function resolveDirectJump(raw) {
+        const q = raw.trim().toUpperCase().replace(/\s+/g, '');
+        if (!q) return null;
+        let m = q.match(/^([CD])-?(4[5-9])-(\d+)$/);
+        if (m) {
+          const ser = m[1], r = Number(m[2]), num = Number(m[3]);
+          const id = `${ser}-${r}-${num}`;
+          const v = catalog.find((x) => ser === 'C' ? x.uid === 'C-45-49' : (r === 48 ? x.uid === 'D-48' : r === 49 ? x.uid === 'D-49' : r === 47 ? x.uid === 'D-47' : x.uid === 'D-45-46'));
+          if (v) return { vol: v, id, label: `第${r}回 ${ser}問${num}` };
+        }
+        m = q.match(/^CD([1-8])-(\d+)$/);
+        if (m) {
+          const g = Number(m[1]), n = Number(m[2]);
+          const v = catalog.find((x) => x.uid === (g <= 4 ? 'CD-1' : g <= 6 ? 'CD-2' : 'CD-3'));
+          if (v) return { vol: v, id: `CD-${g}-${n}`, label: `状況設定${g} 問${n}` };
+        }
+        m = q.match(/^E1-?(\d+)$/);
+        if (m) {
+          const n = Number(m[1]);
+          const v = catalog.find((x) => x.series === 'E1' && x.match && n >= x.match.min && n <= x.match.max);
+          if (v) return { vol: v, id: `E1-${n}`, label: `エルスタ① 問${n}` };
+        }
+        m = q.match(/^B-?(\d+)$/);
+        if (m) {
+          const n = Number(m[1]);
+          const v = catalog.find((x) => x.series === 'B' && x.match && n >= x.match.min && n <= x.match.max);
+          if (v) return { vol: v, id: `B-${n}`, label: `B問題 問${n}` };
+        }
+        m = q.match(/^A?-?(\d{1,4})$/);
+        if (m) {
+          const n = Number(m[1]);
+          const v = catalog.find((x) => x.series === 'A' && x.match && n >= x.match.min && n <= x.match.max);
+          if (v) return { vol: v, id: String(n), label: `A問題 問${n}` };
+        }
+        return null;
+      }
+
+      function renderSearchResults(q) {
+        const out = document.getElementById('search-results');
+        const dj = resolveDirectJump(q);
+        const kw = q.trim().toLowerCase();
+        let html = '';
+        if (dj) {
+          html += `
+            <a href="${esc(dj.vol.file)}#card-${encodeURIComponent(dj.id)}" class="diag-row" style="border-color:var(--c-b);background:var(--c-b-bg)">
+              <div><strong style="color:var(--c-b)">🎯 直接ジャンプ：${esc(dj.label)}</strong><div style="font-size:11px;color:var(--text-muted)">${esc(dj.vol.title)}（${esc(dj.vol.file)}）</div></div>
+              <strong style="color:var(--c-b)">開く →</strong>
+            </a>
+          `;
+        }
+        const hits = catalog.filter((v) => !kw || [v.title, v.desc, v.file, v.series].join(' ').toLowerCase().includes(kw)).slice(0, 12);
+        html += hits.map((v) => {
+          const m = CAT_META[v.series] || CAT_META.A;
+          return `
+            <a href="${esc(v.file)}" class="diag-row">
+              <div style="min-width:0;flex:1">
+                <span style="color:${m.color};font-weight:900;margin-right:6px">[${m.code}]</span>
+                <strong>${esc(v.title)}</strong>
+                <div style="font-size:11px;color:var(--text-dim)">${esc(v.desc || v.file)}</div>
+              </div>
+              <span style="color:var(--text-muted)">→</span>
+            </a>
+          `;
+        }).join('');
+        out.innerHTML = html || `<div style="font-size:12px;color:var(--text-dim)">該当する分冊がありません。</div>`;
+      }
+
+      function renderReviewList() {
+        const out = document.getElementById('review-results');
+        const blocks = [];
+        catalog.forEach((v) => {
+          const h = history[v.uid];
+          if (!h || (h.incIds.length === 0 && h.chkIds.length === 0)) return;
+          const ids = Array.from(new Set([...h.incIds, ...h.chkIds]));
+          const m = CAT_META[v.series] || CAT_META.A;
+          blocks.push(`
+            <div style="padding:10px;border-radius:12px;background:var(--surface);border:1px solid var(--border)">
+              <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:${m.color}">[${m.code}] ${esc(v.title)}（${ids.length}問）</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                ${ids.map((id) => `<a href="${esc(v.file)}#card-${encodeURIComponent(id)}" class="tag">${h.incIds.includes(id) ? '×' : ''}${h.chkIds.includes(id) ? '★' : ''} ${esc(id)}</a>`).join('')}
+              </div>
+            </div>
+          `);
+        });
+        out.innerHTML = blocks.join('') || `<div style="font-size:12px;color:var(--text-dim);padding:12px 0">要復習（不正解・★チェック済み）の問題はまだありません。</div>`;
+      }
+
+      const searchModal = document.getElementById('search-modal');
+      function openSearchModal() {
+        searchModal.classList.remove('hidden');
+        renderSearchResults(document.getElementById('global-search-input').value);
+        renderReviewList();
+        setTimeout(() => document.getElementById('global-search-input').focus(), 40);
+      }
+      function closeSearchModal() { searchModal.classList.add('hidden'); }
+
+      document.getElementById('btn-open-search').addEventListener('click', openSearchModal);
+      document.getElementById('btn-close-search').addEventListener('click', closeSearchModal);
+      searchModal.addEventListener('click', (e) => { if (e.target === searchModal) closeSearchModal(); });
+      document.getElementById('global-search-input').addEventListener('input', (e) => renderSearchResults(e.target.value));
+      document.querySelectorAll('[data-mtab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('[data-mtab]').forEach((x) => x.classList.toggle('active', x === b));
+          document.getElementById('mtab-search').classList.toggle('hidden', b.dataset.mtab !== 'search');
+          document.getElementById('mtab-review').classList.toggle('hidden', b.dataset.mtab !== 'review');
+        });
+      });
+
+      // 分冊編集モーダル
+      const editModal = document.getElementById('edit-modal');
+      function openEditModal(uid) {
+        const v = uid ? catalog.find((x) => x.uid === uid) : null;
+        document.getElementById('edit-modal-title').textContent = v ? '分冊を編集' : '新規分冊を追加';
+        document.getElementById('edit-uid').value = v ? v.uid : '';
+        document.getElementById('edit-series').value = v ? v.series : 'E1';
+        document.getElementById('edit-title').value = v ? v.title : '';
+        document.getElementById('edit-file').value = v ? v.file : '';
+        document.getElementById('edit-count').value = v ? v.count : 0;
+        document.getElementById('edit-status').value = v ? v.status : 'ready';
+        document.getElementById('edit-desc').value = v ? (v.desc || '') : '';
+        editModal.classList.remove('hidden');
+      }
+      function closeEditModal() { editModal.classList.add('hidden'); }
+      document.getElementById('btn-close-edit').addEventListener('click', closeEditModal);
+      document.getElementById('btn-cancel-edit').addEventListener('click', closeEditModal);
+      document.getElementById('edit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const uid = document.getElementById('edit-uid').value || `custom-${Date.now()}`;
+        const existing = catalog.find((x) => x.uid === uid);
+        const obj = {
+          ...(existing || { vol: 99, figures: 0 }),
+          uid,
+          series: document.getElementById('edit-series').value,
+          title: document.getElementById('edit-title').value.trim(),
+          file: document.getElementById('edit-file').value.trim(),
+          count: Number(document.getElementById('edit-count').value) || 0,
+          status: document.getElementById('edit-status').value,
+          desc: document.getElementById('edit-desc').value.trim(),
+        };
+        if (existing) catalog[catalog.indexOf(existing)] = obj;
+        else catalog.push(obj);
+        saveCatalog();
+        closeEditModal();
+        render();
+        toast('分冊情報を保存しました');
+      });
+
+      // 確認モーダル
+      const confirmModal = document.getElementById('confirm-modal');
+      function openConfirm(title, msg, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-msg').textContent = msg;
+        pendingConfirm = onOk;
+        confirmModal.classList.remove('hidden');
+      }
+      const closeConfirm = () => { confirmModal.classList.add('hidden'); pendingConfirm = null; };
+      document.getElementById('btn-confirm-x').addEventListener('click', closeConfirm);
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        const fn = pendingConfirm; closeConfirm(); if (fn) fn();
+      });
+
+      // テーマ切替
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('theme-icon').textContent = theme === 'slate' ? '🌤️' : '🌙';
+        document.getElementById('theme-label').textContent = theme === 'slate' ? 'スレート' : 'ダーク';
+        try { localStorage.setItem(KEY_THEME, theme); } catch (_) {}
+      }
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'slate' ? 'dark' : 'slate');
+      });
+
+      // 常設タブ & 下部ナビ & ハッシュ連動
+      document.querySelectorAll('.q-tab, .b-nav-btn').forEach((b) => {
+        b.addEventListener('click', () => navigate(b.dataset.view));
+      });
+      window.addEventListener('hashchange', () => {
+        const v = (location.hash || '#home').slice(1);
+        if (['home','a','b','c','d','cd','elsta','tools'].includes(v)) {
+          state.view = v;
+          render();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+          e.preventDefault();
+          openSearchModal();
+        } else if (e.key === 'Escape') {
+          closeSearchModal(); closeEditModal(); closeConfirm();
+        }
+      });
+
+      // ============================================================
+      // 初期化
+      // ============================================================
+      try { applyTheme(localStorage.getItem(KEY_THEME) || 'dark'); } catch (_) {}
+      loadCatalog();
+      const initHash = (location.hash || '#home').slice(1);
+      if (['home','a','b','c','d','cd','elsta','tools'].includes(initHash)) state.view = initHash;
+      render();
+      scanIndexedDbCount();
+    })();
+  </script>
+</body>
+</html>
